@@ -1,0 +1,253 @@
+{
+  "block": "BLOCK_07_5",
+  "title": "HOSTELFLOW UI/UX REFINEMENT, VISUAL REDESIGN & BROWSER-BASED VALIDATION",
+  "status": "PASSED",
+  "timestamp": "2026-11-22T20:00:00.000Z",
+  "environment": {
+    "framework": "Next.js 14.2.18 (App Router)",
+    "language": "TypeScript 5.x",
+    "styling": "Tailwind CSS 3.4.1 + Custom SaaS Tokens",
+    "database": "PostgreSQL 16.4 via Prisma ORM 5.22.0",
+    "browserEngine": "Chromium 152.0.7977.167 (Playwright/Antigravity Webview)"
+  },
+  "designSystem": {
+    "colorTokens": {
+      "primary": "blue-600 / blue-700 / blue-500",
+      "surface": "white / slate-50 / slate-900 / slate-950",
+      "border": "slate-200/80 / slate-300 / slate-700",
+      "semantic": {
+        "success": "emerald-600 (emerald-50 bg, emerald-500 dot)",
+        "warning": "amber-600 (amber-50 bg, amber-500 dot)",
+        "danger": "red-600 (red-50 bg, red-500 dot)",
+        "info": "blue-600 (blue-50 bg, blue-500 dot)",
+        "indigo": "indigo-600 (indigo-50 bg, indigo-500 dot)",
+        "purple": "purple-600 (purple-50 bg, purple-500 dot)",
+        "cyan": "cyan-600 (cyan-50 bg, cyan-500 dot)"
+      }
+    },
+    "shadowTokens": {
+      "shadow-card": "0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)",
+      "shadow-card-hover": "0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05)",
+      "shadow-elevated": "0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04)"
+    },
+    "typography": {
+      "headings": "Inter / system-ui, font-extrabold / font-bold, tracking-tight",
+      "numericFigures": "font-variant-numeric: tabular-nums",
+      "microcopy": "text-xs / text-[11px], leading-relaxed, text-slate-500 / text-slate-600 (contrast >= 4.5:1)"
+    }
+  },
+  "componentsOverhauled": [
+    {
+      "name": "Button",
+      "file": "src/components/ui/Button.tsx",
+      "enhancements": "Depth styling, active scale micro-interactions (0.99), subtle variant, accessible disabled contrast, loading spinner centering"
+    },
+    {
+      "name": "Card",
+      "file": "src/components/ui/Card.tsx",
+      "enhancements": "Crisp border-slate-200/80, shadow-card token, optional hoverable prop with micro-elevation"
+    },
+    {
+      "name": "Badge",
+      "file": "src/components/ui/Badge.tsx",
+      "enhancements": "Solid color dot indicator, uppercase tracking, expanded palette (cyan, indigo, purple, neutral)"
+    },
+    {
+      "name": "Input / Select / Textarea",
+      "file": "src/components/ui/Input.tsx",
+      "enhancements": "High-contrast focus rings (focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500), mobile 16px base font to prevent browser auto-zoom, clear error helper text"
+    },
+    {
+      "name": "MetricCard",
+      "file": "src/components/ui/MetricCard.tsx",
+      "enhancements": "Tabular figures, soft rounded square icon container (rounded-xl p-3), trend pill with TrendUp/Down icons, standardized title case"
+    },
+    {
+      "name": "EmptyState",
+      "file": "src/components/ui/EmptyState.tsx",
+      "enhancements": "New reusable empty state with centered icon, primary CTA link, title, and descriptive body"
+    },
+    {
+      "name": "Table",
+      "file": "src/components/ui/Table.tsx",
+      "enhancements": "Uppercase tracking headers, hover row highlighting, built-in loading skeleton, integrated empty state"
+    },
+    {
+      "name": "Modal",
+      "file": "src/components/ui/Modal.tsx",
+      "enhancements": "Accessible 40x40px touch close button with focus ring, backdrop-blur-sm, Escape key listener"
+    },
+    {
+      "name": "Sidebar",
+      "file": "src/components/layout/Sidebar.tsx",
+      "enhancements": "Eliminated raw UUID leaks, grouped uppercase section headers, active link indicator pill, responsive slide-in mobile drawer with touch backdrop and auto-close on navigate"
+    },
+    {
+      "name": "Topbar",
+      "file": "src/components/layout/Topbar.tsx",
+      "enhancements": "Sticky 95% opacity with backdrop-blur-md and shadow-xs to eliminate scroll bleed, dynamic route breadcrumbs, network online/offline telemetry, notification inbox popover"
+    },
+    {
+      "name": "QrScanner",
+      "file": "src/components/ui/QrScanner.tsx",
+      "enhancements": "Balanced viewport, animated corner bracket reticle, distinct disabled verification button contrast, responsive manual fallback"
+    }
+  ],
+  "portalValidations": [
+    {
+      "portal": "Authentication Gateway",
+      "routes": ["/login", "/register", "/forgot-password"],
+      "keyFixes": [
+        "Responsive demo persona grid (grid-cols-2 sm:grid-cols-3) eliminating awkward text wrapping on 390px mobile viewport",
+        "High-contrast error alert box with border-red-500/40 and text-red-200 on dark background",
+        "16px base input font to prevent mobile auto-zoom",
+        "Ambient radial gradient background styling"
+      ],
+      "screenshots": [
+        "docs/qa_evidence/screenshots/block_07_5/step_49.png",
+        "docs/qa_evidence/screenshots/block_07_5/step_61_shot_1_mobile_login.png"
+      ]
+    },
+    {
+      "portal": "Student Resident Portal",
+      "routes": [
+        "/student/dashboard",
+        "/student/qr",
+        "/student/leaves",
+        "/student/finance",
+        "/student/notifications"
+      ],
+      "keyFixes": [
+        "Replaced full-page-reload anchor tags with client-side Next.js <Link> components",
+        "Replaced cavernous empty leave box with EmptyState component and direct 'Apply for Leave' CTA",
+        "Overhauled /student/qr with balanced 2-column desktop layout (Pass on left, Turnstile scanning protocol & Curfew rules on right)",
+        "Dynamic 30-second Ed25519 pass validity countdown bar and active badge dot",
+        "Masked internal hostel UUIDs in sidebar and page cards into friendly names ('Nilgiri Hostel Resident')"
+      ],
+      "screenshots": [
+        "docs/qa_evidence/screenshots/block_07_5/step_12.png",
+        "docs/qa_evidence/screenshots/block_07_5/step_18.png",
+        "docs/qa_evidence/screenshots/block_07_5/step_24.png",
+        "docs/qa_evidence/screenshots/block_07_5/step_32.png"
+      ]
+    },
+    {
+      "portal": "Security Gate Terminal Portal",
+      "routes": [
+        "/guard/dashboard",
+        "/guard/scanner",
+        "/guard/occupancy",
+        "/guard/offline-sync"
+      ],
+      "keyFixes": [
+        "Formatted raw assignedGateId UUID into human-readable 'Main Campus Gate (North Wing)'",
+        "Harmonized KPI metric cards with cohesive color variants and icons",
+        "Balanced /guard/scanner with live telemetry status card, turnstile standby pill, and clear direction toggle buttons",
+        "Accessible disabled button state in manual token verification"
+      ],
+      "screenshots": [
+        "docs/qa_evidence/screenshots/block_07_5/step_39_shot_1_guard_dashboard.png",
+        "docs/qa_evidence/screenshots/block_07_5/step_41_shot_1_guard_scanner_rendered.png"
+      ]
+    },
+    {
+      "portal": "Hostel Warden Portal",
+      "routes": [
+        "/warden/dashboard",
+        "/warden/leaves",
+        "/warden/rules",
+        "/warden/allocations",
+        "/warden/finance"
+      ],
+      "keyFixes": [
+        "Replaced all anchor tags with Next.js <Link>",
+        "Added dot indicator to active pending leaves and active curfew violation badges",
+        "Upgraded module cards with shadow-card and hoverable elevation",
+        "Formatted rule engine deterministic ordering code block with clean padding and monospace styling"
+      ],
+      "screenshots": ["docs/qa_evidence/screenshots/block_07_5/step_47.png"]
+    },
+    {
+      "portal": "Mess Administrator Portal",
+      "routes": [
+        "/mess-admin/dashboard",
+        "/mess-admin/scanner",
+        "/mess-admin/schedules",
+        "/mess-admin/reimbursements"
+      ],
+      "keyFixes": [
+        "Replaced all anchor tags with Next.js <Link>",
+        "Enhanced dining session metric card with purple badge and active meal indicator",
+        "Upgraded module cards with soft color glows and shadow-card tokens"
+      ],
+      "screenshots": ["docs/qa_evidence/screenshots/block_07_5/step_20.png"]
+    },
+    {
+      "portal": "Campus Administration / Super Admin Portal",
+      "routes": [
+        "/admin/dashboard",
+        "/admin/hostels",
+        "/admin/users",
+        "/admin/finance",
+        "/admin/audit",
+        "/admin/reports"
+      ],
+      "keyFixes": [
+        "Replaced all anchor tags with Next.js <Link>",
+        "Removed broken /admin/allocations link from Sidebar navigation",
+        "Standardized enterprise KPI cards with tabular numeric formatting and verified immutability badges",
+        "Added shadow-card hoverable tokens to administrative management cards"
+      ],
+      "screenshots": ["docs/qa_evidence/screenshots/block_07_5/step_34.png"]
+    }
+  ],
+  "qualityGateSummary": {
+    "prismaSchema": {
+      "status": "PASSED",
+      "models": 50,
+      "details": "The schema at prisma/schema.prisma is valid"
+    },
+    "typecheck": {
+      "status": "PASSED",
+      "command": "npm run typecheck",
+      "errorCount": 0
+    },
+    "lint": {
+      "status": "PASSED",
+      "command": "npm run lint",
+      "details": "0 warnings, 0 errors"
+    },
+    "format": {
+      "status": "PASSED",
+      "command": "npm run format:check",
+      "details": "All matched files use Prettier code style"
+    },
+    "automatedUnitTests": {
+      "status": "PASSED",
+      "command": "npm test",
+      "suitesPassed": 17,
+      "suitesTotal": 17,
+      "testsPassed": 253,
+      "testsTotal": 253
+    },
+    "liveDbInvariants": {
+      "status": "PASSED",
+      "command": "node scripts/run-block-06-live-db-tests.js",
+      "invariantsPassed": 11,
+      "invariantsTotal": 11
+    },
+    "liveE2eJourneys": {
+      "status": "PASSED",
+      "command": "node scripts/run-block-07-live-e2e-tests.js",
+      "journeysPassed": 12,
+      "journeysTotal": 12
+    },
+    "productionBuild": {
+      "status": "PASSED",
+      "command": "npm run build",
+      "routesCompiled": 75,
+      "routesTotal": 75,
+      "details": "All 75 routes statically optimized and verified"
+    }
+  }
+}

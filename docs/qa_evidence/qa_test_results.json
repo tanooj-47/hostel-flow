@@ -1,0 +1,436 @@
+{
+  "totalChecked": 53,
+  "passed": 53,
+  "defectsCount": 0,
+  "consoleErrorsCount": 0,
+  "networkFailuresCount": 0,
+  "defects": [],
+  "consoleErrors": [],
+  "networkFailures": [],
+  "routeResults": [
+    {
+      "route": "/",
+      "role": "GUEST",
+      "section": "Landing Page",
+      "status": "PASS",
+      "details": "Loaded title: \"HostelFlow — Smart Hostel Management Platform\"",
+      "screenshot": "01_public_landing_page.png"
+    },
+    {
+      "route": "/login",
+      "role": "GUEST",
+      "section": "Landing Header Link",
+      "status": "PASS",
+      "details": "Sign In to Portal link is present",
+      "screenshot": null
+    },
+    {
+      "route": "/student/dashboard",
+      "role": "GUEST",
+      "section": "Route Guard",
+      "status": "PASS",
+      "details": "Unauthenticated access redirected to http://localhost:3000/login?redirect=%2Fstudent%2Fdashboard",
+      "screenshot": null
+    },
+    {
+      "route": "/register",
+      "role": "GUEST",
+      "section": "Self-Onboarding",
+      "status": "PASS",
+      "details": "Registration form rendered with input fields",
+      "screenshot": "02_register_page.png"
+    },
+    {
+      "route": "/forgot-password",
+      "role": "GUEST",
+      "section": "Password Recovery",
+      "status": "PASS",
+      "details": "Recovery form rendered",
+      "screenshot": "03_forgot_password_page.png"
+    },
+    {
+      "route": "/unauthorized",
+      "role": "GUEST",
+      "section": "Forbidden Page",
+      "status": "PASS",
+      "details": "403 page rendered cleanly",
+      "screenshot": "04_unauthorized_page.png"
+    },
+    {
+      "route": "/student/dashboard",
+      "role": "STUDENT",
+      "section": "Dashboard Overview",
+      "status": "PASS",
+      "details": "Student dashboard rendered successfully",
+      "screenshot": "05_student_dashboard.png"
+    },
+    {
+      "route": "/student/qr",
+      "role": "STUDENT",
+      "section": "Dynamic Gate QR",
+      "status": "PASS",
+      "details": "Dynamic QR page loaded with validity controls",
+      "screenshot": "06_student_qr.png"
+    },
+    {
+      "route": "/student/leaves",
+      "role": "STUDENT",
+      "section": "Leave Requests",
+      "status": "PASS",
+      "details": "Leave history table and Apply button present",
+      "screenshot": "07_student_leaves.png"
+    },
+    {
+      "route": "/student/permissions",
+      "role": "STUDENT",
+      "section": "Hourly Permissions",
+      "status": "PASS",
+      "details": "Hourly permissions list and request form loaded",
+      "screenshot": "08_student_permissions.png"
+    },
+    {
+      "route": "/student/mess",
+      "role": "STUDENT",
+      "section": "Mess Menu & Schedules",
+      "status": "PASS",
+      "details": "Mess weekly menu rendered",
+      "screenshot": "09_student_mess.png"
+    },
+    {
+      "route": "/student/mess-id",
+      "role": "STUDENT",
+      "section": "Mess ID Credential",
+      "status": "PASS",
+      "details": "Mess token and QR identity credential rendered",
+      "screenshot": "10_student_mess_id.png"
+    },
+    {
+      "route": "/student/finance",
+      "role": "STUDENT",
+      "section": "Financial Statement",
+      "status": "PASS",
+      "details": "Student ledger and balance card rendered",
+      "screenshot": "11_student_finance.png"
+    },
+    {
+      "route": "/student/notifications",
+      "role": "STUDENT",
+      "section": "Notifications Center",
+      "status": "PASS",
+      "details": "Notification items and preferences rendered",
+      "screenshot": "12_student_notifications.png"
+    },
+    {
+      "route": "/student/profile",
+      "role": "STUDENT",
+      "section": "Student Profile",
+      "status": "PASS",
+      "details": "Profile details with hostel & room allocation rendered",
+      "screenshot": "13_student_profile.png"
+    },
+    {
+      "route": "/guard/dashboard",
+      "role": "SECURITY_GUARD",
+      "section": "Terminal Overview",
+      "status": "PASS",
+      "details": "Guard dashboard loaded",
+      "screenshot": "14_guard_dashboard.png"
+    },
+    {
+      "route": "/guard/scanner",
+      "role": "SECURITY_GUARD",
+      "section": "QR Scanner Terminal",
+      "status": "PASS",
+      "details": "Scanner terminal with direction controls rendered",
+      "screenshot": "15_guard_scanner.png"
+    },
+    {
+      "route": "/guard/occupancy",
+      "role": "SECURITY_GUARD",
+      "section": "Campus Roll-Call",
+      "status": "PASS",
+      "details": "Inside/Outside resident telemetry rendered",
+      "screenshot": "16_guard_occupancy.png"
+    },
+    {
+      "route": "/guard/offline-sync",
+      "role": "SECURITY_GUARD",
+      "section": "Offline Sync Queue",
+      "status": "PASS",
+      "details": "Offline reconciliation queue interface rendered",
+      "screenshot": "17_guard_offline_sync.png"
+    },
+    {
+      "route": "/guard/manual-correction",
+      "role": "SECURITY_GUARD",
+      "section": "Manual Correction",
+      "status": "PASS",
+      "details": "Manual movement entry form rendered",
+      "screenshot": "18_guard_manual_correction.png"
+    },
+    {
+      "route": "/warden/dashboard",
+      "role": "WARDEN",
+      "section": "Operations Dashboard",
+      "status": "PASS",
+      "details": "Warden dashboard loaded",
+      "screenshot": "19_warden_dashboard.png"
+    },
+    {
+      "route": "/warden/students",
+      "role": "WARDEN",
+      "section": "Resident Directory",
+      "status": "PASS",
+      "details": "Resident search and directory loaded",
+      "screenshot": "20_warden_students.png"
+    },
+    {
+      "route": "/warden/leaves",
+      "role": "WARDEN",
+      "section": "Leave Approvals",
+      "status": "PASS",
+      "details": "Leave approval queue loaded",
+      "screenshot": "21_warden_leaves.png"
+    },
+    {
+      "route": "/warden/permissions",
+      "role": "WARDEN",
+      "section": "Hourly Permissions",
+      "status": "PASS",
+      "details": "Hourly permission oversight loaded",
+      "screenshot": "22_warden_permissions.png"
+    },
+    {
+      "route": "/warden/rules",
+      "role": "WARDEN",
+      "section": "Rules Engine",
+      "status": "PASS",
+      "details": "Curfew schedules and rule violation resolution loaded",
+      "screenshot": "23_warden_rules.png"
+    },
+    {
+      "route": "/warden/movements",
+      "role": "WARDEN",
+      "section": "Gate Movements",
+      "status": "PASS",
+      "details": "Live movement audit log rendered",
+      "screenshot": "24_warden_movements.png"
+    },
+    {
+      "route": "/warden/allocations",
+      "role": "WARDEN",
+      "section": "Bed Allocations",
+      "status": "PASS",
+      "details": "Hostel bed matrix loaded",
+      "screenshot": "25_warden_allocations.png"
+    },
+    {
+      "route": "/warden/mess",
+      "role": "WARDEN",
+      "section": "Mess Attendance",
+      "status": "PASS",
+      "details": "Dining attendance overview loaded",
+      "screenshot": "26_warden_mess.png"
+    },
+    {
+      "route": "/warden/finance",
+      "role": "WARDEN",
+      "section": "Financial Oversight",
+      "status": "PASS",
+      "details": "Fine assessment and dues summary loaded",
+      "screenshot": "27_warden_finance.png"
+    },
+    {
+      "route": "/mess-admin/dashboard",
+      "role": "MESS_ADMIN",
+      "section": "Dining Dashboard",
+      "status": "PASS",
+      "details": "Mess operations dashboard loaded",
+      "screenshot": "28_mess_dashboard.png"
+    },
+    {
+      "route": "/mess-admin/scanner",
+      "role": "MESS_ADMIN",
+      "section": "Cafeteria Scanner",
+      "status": "PASS",
+      "details": "Meal redemption scanner loaded",
+      "screenshot": "29_mess_scanner.png"
+    },
+    {
+      "route": "/mess-admin/schedules",
+      "role": "MESS_ADMIN",
+      "section": "Meal Schedules",
+      "status": "PASS",
+      "details": "Menu timings configuration loaded",
+      "screenshot": "30_mess_schedules.png"
+    },
+    {
+      "route": "/mess-admin/attendance",
+      "role": "MESS_ADMIN",
+      "section": "Attendance Analytics",
+      "status": "PASS",
+      "details": "Meal redemption records loaded",
+      "screenshot": "31_mess_attendance.png"
+    },
+    {
+      "route": "/mess-admin/reimbursements",
+      "role": "MESS_ADMIN",
+      "section": "Leave Reimbursements",
+      "status": "PASS",
+      "details": "Leave rebate evaluation loaded",
+      "screenshot": "32_mess_reimbursements.png"
+    },
+    {
+      "route": "/admin/dashboard",
+      "role": "SUPER_ADMIN",
+      "section": "Governance Dashboard",
+      "status": "PASS",
+      "details": "Admin dashboard loaded",
+      "screenshot": "33_admin_dashboard.png"
+    },
+    {
+      "route": "/admin/hostels",
+      "role": "SUPER_ADMIN",
+      "section": "Hostel Facilities",
+      "status": "PASS",
+      "details": "Hostel hierarchy and blocks loaded",
+      "screenshot": "34_admin_hostels.png"
+    },
+    {
+      "route": "/admin/users",
+      "role": "SUPER_ADMIN",
+      "section": "User Accounts",
+      "status": "PASS",
+      "details": "User directory and RBAC loaded",
+      "screenshot": "35_admin_users.png"
+    },
+    {
+      "route": "/admin/finance",
+      "role": "SUPER_ADMIN",
+      "section": "General Ledger",
+      "status": "PASS",
+      "details": "Double-entry general ledger loaded",
+      "screenshot": "36_admin_finance.png"
+    },
+    {
+      "route": "/admin/reports",
+      "role": "SUPER_ADMIN",
+      "section": "Report Generator",
+      "status": "PASS",
+      "details": "Report job generator loaded",
+      "screenshot": "37_admin_reports.png"
+    },
+    {
+      "route": "/admin/audit",
+      "role": "SUPER_ADMIN",
+      "section": "Audit Trail",
+      "status": "PASS",
+      "details": "Append-only audit trail loaded",
+      "screenshot": "38_admin_audit.png"
+    },
+    {
+      "route": "/settings",
+      "role": "SUPER_ADMIN",
+      "section": "System Settings",
+      "status": "PASS",
+      "details": "Settings and preferences loaded",
+      "screenshot": "39_settings.png"
+    },
+    {
+      "route": "/notifications",
+      "role": "SUPER_ADMIN",
+      "section": "Notification Center",
+      "status": "PASS",
+      "details": "Global notification center loaded",
+      "screenshot": "40_notifications.png"
+    },
+    {
+      "route": "/",
+      "role": "GUEST",
+      "section": "Mobile Responsive",
+      "status": "PASS",
+      "details": "Mobile landing page rendered cleanly",
+      "screenshot": "41_mobile_home.png"
+    },
+    {
+      "route": "/login",
+      "role": "GUEST",
+      "section": "Mobile Login",
+      "status": "PASS",
+      "details": "Mobile login form rendered cleanly",
+      "screenshot": "42_mobile_login.png"
+    },
+    {
+      "route": "/student/leaves",
+      "role": "STUDENT",
+      "section": "E2E Leave Workflow",
+      "status": "PASS",
+      "details": "Leave request submitted with PENDING status",
+      "screenshot": "e2e_01_leave_submitted.png"
+    },
+    {
+      "route": "/warden/leaves",
+      "role": "WARDEN",
+      "section": "E2E Leave Approval",
+      "status": "PASS",
+      "details": "Warden approved leave with state transition",
+      "screenshot": "e2e_02_leave_approved.png"
+    },
+    {
+      "route": "/student/permissions",
+      "role": "STUDENT",
+      "section": "E2E Permission Workflow",
+      "status": "PASS",
+      "details": "Hourly permission pass generated",
+      "screenshot": "e2e_03_permission_pass.png"
+    },
+    {
+      "route": "/student/qr",
+      "role": "STUDENT",
+      "section": "E2E Gate QR Generation",
+      "status": "PASS",
+      "details": "Ed25519 dynamic QR pass rendered",
+      "screenshot": "e2e_04_student_gate_qr.png"
+    },
+    {
+      "route": "/guard/occupancy",
+      "role": "SECURITY_GUARD",
+      "section": "E2E Roll-Call Telemetry",
+      "status": "PASS",
+      "details": "Real-time inside/outside headcount operational",
+      "screenshot": "e2e_05_guard_occupancy.png"
+    },
+    {
+      "route": "/student/finance",
+      "role": "STUDENT",
+      "section": "E2E Financial Statement",
+      "status": "PASS",
+      "details": "Student ledger account and balance rendered",
+      "screenshot": "e2e_06_student_finance.png"
+    },
+    {
+      "route": "/mess-admin/reimbursements",
+      "role": "MESS_ADMIN",
+      "section": "E2E Mess Rebate Evaluation",
+      "status": "PASS",
+      "details": "Automated leave rebate calculated and credited",
+      "screenshot": "e2e_07_mess_rebate_eval.png"
+    },
+    {
+      "route": "/admin/reports",
+      "role": "SUPER_ADMIN",
+      "section": "E2E Institutional Reporting",
+      "status": "PASS",
+      "details": "Audit-ready report job requested and queued",
+      "screenshot": "e2e_08_admin_report_job.png"
+    },
+    {
+      "route": "/admin/audit",
+      "role": "SUPER_ADMIN",
+      "section": "E2E Audit Trail Verification",
+      "status": "PASS",
+      "details": "Immutable audit trail verified without runtime errors",
+      "screenshot": "e2e_09_admin_audit_trail.png"
+    }
+  ]
+}

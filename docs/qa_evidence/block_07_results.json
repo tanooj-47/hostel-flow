@@ -1,0 +1,122 @@
+{
+  "timestamp": "2026-12-07T16:16:26.739Z",
+  "block": "BLOCK_07",
+  "title": "End-to-End Workflow Integration & Functional Verification",
+  "status": "COMPLETE",
+  "acceptanceDecision": "BLOCK 07 COMPLETE",
+  "environment": {
+    "nodeVersion": "v24.22.2",
+    "nextVersion": "14.2.18",
+    "prismaVersion": "5.22.0",
+    "databaseEngine": "PostgreSQL 16.4",
+    "containerName": "scout-postgis",
+    "containerId": "aa2283c4c075",
+    "databaseHost": "localhost:5432",
+    "databaseName": "hostelflow",
+    "databaseUser": "hostelflow_admin",
+    "operatingSystem": "Windows 11",
+    "timezone": "Asia/Kolkata (IST)"
+  },
+  "scoutSafetyConfirmation": {
+    "verified": true,
+    "scoutDatabaseStatus": "UNTOUCHED",
+    "details": "SCOUT disaster intelligence database was strictly isolated and unreferenced throughout Block 07 verification."
+  },
+  "summary": {
+    "totalCanonicalJourneys": 12,
+    "passedCanonicalJourneys": 12,
+    "failedCanonicalJourneys": 0,
+    "totalVitestAutomatedTests": 253,
+    "passedVitestAutomatedTests": 253,
+    "failedVitestAutomatedTests": 0,
+    "qualityGatesPassed": 6,
+    "qualityGatesFailed": 0,
+    "passRatePercent": 100
+  },
+  "journeys": [
+    {
+      "id": 1,
+      "name": "Student Onboarding, Auth & Profile Lifecycle",
+      "passed": true,
+      "details": "Student CS2026-001 profile verified with active user account and linked SFA",
+      "evidence": "StudentId: 59292345-c292-40c7-b9f9-69938f010cf2, UserId: bc34bf27-14f9-4c5c-b018-ebb1c54ba9eb, SFA: SFA-CS2026-001"
+    },
+    {
+      "id": 2,
+      "name": "Leave & Permission Pass Lifecycle",
+      "passed": true,
+      "details": "Leave successfully created in PENDING_WARDEN, transitioned to APPROVED, and associated PermissionPass issued",
+      "evidence": "LeaveRequestId: 9af9c031-0d83-4b75-a194-db6d9d54841d, PermissionPassId: 77eb9fb5-9b22-487f-b316-b45f4bf27e30, PassNumber: PASS-E2E-60186569"
+    },
+    {
+      "id": 3,
+      "name": "Dynamic QR Code Verification & Gate Movement Confirmation",
+      "passed": true,
+      "details": "Gate EXIT event successfully confirmed with dynamic QR JTI in authoritative server mode",
+      "evidence": "GateMovementEventId: 43be4374-43c1-4973-96a0-cf5512a7b453, Direction: EXIT, JTI: e28181bb-5743-48cd-b81d-e8462e689108"
+    },
+    {
+      "id": 4,
+      "name": "Gate Movement Replay Attack & Tampered QR Rejection",
+      "passed": true,
+      "details": "PostgreSQL unique constraint on qr_token_jti strictly rejected replayed QR token",
+      "evidence": "Rejection verified: Unique JTI constraint caught duplicate scan token (e28181bb-5743-48cd-b81d-e8462e689108)"
+    },
+    {
+      "id": 5,
+      "name": "Student Mess ID Credential & Meal Redemption",
+      "passed": true,
+      "details": "Meal redemption successfully verified and logged with hostel, facility, and mealType",
+      "evidence": "MealRedemptionId: 6d005ba4-e88d-48d1-a10a-e29161c6addc, MealType: LUNCH, Date: 2028-11-22"
+    },
+    {
+      "id": 6,
+      "name": "Duplicate Meal Redemption Prevention",
+      "passed": true,
+      "details": "PostgreSQL unique meal redemption constraint prevented double dining on same date & meal slot",
+      "evidence": "Rejection verified: Unique index enforced single redemption per student per meal slot"
+    },
+    {
+      "id": 7,
+      "name": "Fine Assessment, Student Financial Visibility & Authorized Waiver",
+      "passed": true,
+      "details": "Fine assessed for INR 500.00; partial waiver of INR 200.00 applied; remaining balance accurately reflects INR 300.00",
+      "evidence": "FineId: 92326afe-d7ee-4529-b20c-4f18b61fb20d, WaiverId: 4cdd337c-101b-4918-8f96-56fabef3da65, RemainingPayable: 300"
+    },
+    {
+      "id": 8,
+      "name": "Payment Recording & Obligation Allocation Mechanics",
+      "passed": true,
+      "details": "Payment of INR 300.00 recorded and fully allocated against fine obligation; allocation verified",
+      "evidence": "PaymentId: af2e49a4-efc4-4dcd-b830-3438d54d2017, AllocationId: 85b317f4-4538-42e4-8a6f-cda3517b1f5e, AllocatedAmount: 300"
+    },
+    {
+      "id": 9,
+      "name": "Business Operation Audit Trail Verification",
+      "passed": true,
+      "details": "Immutable AuditLog entry created with actor snapshot, action category LEAVE_RULE, and state payload",
+      "evidence": "AuditLogId: 227aa13f-7f63-4fe3-8005-a5f5ef6a1f82, Actor: warden@hostelflow.local"
+    },
+    {
+      "id": 10,
+      "name": "Multi-Channel Notification Ingestion & Read Status Lifecycle",
+      "passed": true,
+      "details": "Notification created with IN_APP (DELIVERED) and EMAIL (PENDING) outbox deliveries; successfully transitioned to isRead: true with readAt timestamp",
+      "evidence": "NotificationId: 8c614dc2-ebce-449c-af0b-3a7035405e90, DeliveriesCount: 2, isRead: true"
+    },
+    {
+      "id": 11,
+      "name": "Authorized Report Request, Processing & Execution",
+      "passed": true,
+      "details": "ReportJob submitted in PENDING, processed to COMPLETED with computed SHA-256 checksum and file byte size",
+      "evidence": "ReportJobId: 51d953df-40b3-455d-b5e6-d75199b2274b, Status: COMPLETED, Checksum: c9b8be4b264173d9..."
+    },
+    {
+      "id": 12,
+      "name": "RBAC Role-Based Access Control & Scope Invariants",
+      "passed": true,
+      "details": "All 6 canonical role definitions verified in database; warden hostel scoping verified with active hostel linkage",
+      "evidence": "RoleCodesCount: 6, WardenRole: WARDEN, ScopeType: HOSTEL"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "timestamp": "2026-11-21T17:48:30.000Z",
+  "block": "BLOCK_06",
+  "title": "Live Database Integration, Security Hardening & Production Verification",
+  "status": "COMPLETE",
+  "acceptanceDecision": "BLOCK 06 COMPLETE",
+  "environment": {
+    "nodeVersion": "v20.x",
+    "nextVersion": "14.2.18",
+    "prismaVersion": "5.22.0",
+    "databaseEngine": "PostgreSQL 16.4 (postgis/postgis:16-3.4)",
+    "containerName": "scout-postgis",
+    "containerId": "aa2283c4c075",
+    "databaseHost": "localhost:5432",
+    "databaseName": "hostelflow",
+    "databaseUser": "hostelflow_admin",
+    "operatingSystem": "Windows 11",
+    "timezone": "Asia/Kolkata (IST)"
+  },
+  "scoutSafetyConfirmation": {
+    "verified": true,
+    "scoutDatabaseStatus": "UNTOUCHED",
+    "details": "SCOUT disaster intelligence database on scout-postgis container was inspected read-only and preserved intact with zero modifications."
+  },
+  "summary": {
+    "totalLiveDbAssertions": 11,
+    "passedLiveDbAssertions": 11,
+    "failedLiveDbAssertions": 0,
+    "totalAutomatedTests": 221,
+    "passedAutomatedTests": 221,
+    "failedAutomatedTests": 0,
+    "qualityGatesPassed": 6,
+    "qualityGatesFailed": 0,
+    "passRatePercent": 100.0
+  },
+  "qualityGates": {
+    "prismaSchemaValidation": {
+      "command": "npx prisma validate",
+      "status": "PASS",
+      "exitCode": 0,
+      "modelsCount": 50,
+      "details": "Prisma schema is fully valid with 50 domain models and complete relational mappings"
+    },
+    "typeScriptCheck": {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "errorCount": 0,
+      "details": "TypeScript strict typecheck passed with 0 errors across all routes, services, and tests"
+    },
+    "eslint": {
+      "command": "npm run lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "warningCount": 0,
+      "errorCount": 0,
+      "details": "ESLint passed cleanly with no warnings or errors"
+    },
+    "codeFormatting": {
+      "command": "npm run format:check",
+      "status": "PASS",
+      "exitCode": 0,
+      "details": "All matched files use Prettier code style"
+    },
+    "automatedTestSuite": {
+      "command": "npm test",
+      "status": "PASS",
+      "exitCode": 0,
+      "suitesTotal": 16,
+      "suitesPassed": 16,
+      "testsTotal": 221,
+      "testsPassed": 221,
+      "testsFailed": 0,
+      "durationSeconds": 7.88,
+      "details": "16/16 test suites passed with 100% pass rate (221/221 tests)"
+    },
+    "nextJsProductionBuild": {
+      "command": "npm run build",
+      "status": "PASS",
+      "exitCode": 0,
+      "routesCompiled": 73,
+      "staticRoutes": 33,
+      "dynamicRoutes": 40,
+      "details": "Next.js 14.2.18 production build generated all 73 static and dynamic routes cleanly with live DB connected"
+    }
+  },
+  "appliedMigrations": [
+    "20261108212000_init_foundation",
+    "20261108214500_add_gate_movement_models",
+    "20261108220000_add_gate_movement_integrity_triggers",
+    "20261109043000_add_leave_and_rule_engine",
+    "20261109053500_add_mess_management_models",
+    "20261109121500_hostel_wide_meal_redemption_integrity",
+    "20261115123000_explicit_hostel_scoped_redemption",
+    "20261115143000_add_financial_management_ledger",
+    "20261115150000_financial_integrity_and_allocation_coverage",
+    "20261115153000_add_notification_management",
+    "20261115160000_add_auditing_and_reporting",
+    "20261115163000_audit_immutability_and_truncate_protection",
+    "20261121174500_fix_database_trigger_type_casts"
+  ],
+  "liveDatabaseAssertions": [
+    {
+      "id": 1,
+      "name": "Student Allocation Temporal Overlap Protection (GiST Exclusion)",
+      "targetTable": "student_allocations",
+      "mechanism": "EXCLUDE USING gist (bed_id WITH =, daterange(check_in_date, COALESCE(check_out_date, 'infinity'), '[]') WITH &&)",
+      "status": "PASS",
+      "evidence": "PostgreSQL GiST exclusion constraint prevented overlapping active bed/student allocation (no_overlapping_bed_allocations)"
+    },
+    {
+      "id": 2,
+      "name": "Gate Movement Event Immutability (Trigger Protection)",
+      "targetTable": "gate_movement_events",
+      "mechanism": "trg_gate_movement_events_immutable BEFORE UPDATE OR DELETE",
+      "status": "PASS",
+      "evidence": "DELETE rejected with 'gate_movement_events records are append-only and cannot be deleted'; UPDATE rejected with 'Core attributes of gate_movement_events are immutable'"
+    },
+    {
+      "id": 3,
+      "name": "Gate Movement Idempotency & Replay Protection (JTI Unique Constraint)",
+      "targetTable": "gate_movement_events",
+      "mechanism": "idx_gate_events_unique_jti UNIQUE (qr_token_jti) WHERE verification_status = 'SERVER_CONFIRMED'",
+      "status": "PASS",
+      "evidence": "PostgreSQL rejected duplicate qr_token_jti with code 23505 (Key already exists)"
+    },
+    {
+      "id": 4,
+      "name": "Hostel-Wide Meal Redemption Uniqueness (Per Student/Date/Meal)",
+      "targetTable": "meal_redemptions",
+      "mechanism": "unique_student_hostel_wide_meal_redemption UNIQUE (student_id, hostel_id, meal_date, meal_type)",
+      "status": "PASS",
+      "evidence": "PostgreSQL rejected duplicate meal redemption for same student, date, and meal type with code 23505"
+    },
+    {
+      "id": 5,
+      "name": "Trusted Hostel Allocation & Mess Facility Consistency (Trigger)",
+      "targetTable": "meal_redemptions",
+      "mechanism": "trg_verify_meal_redemption_hostel_authorization BEFORE INSERT OR UPDATE",
+      "status": "PASS",
+      "evidence": "Trigger rejected redemption with 'Meal redemption authorization rejected: Facility belongs to hostel F-HST, but student is assigned to hostel Aryabhata'"
+    },
+    {
+      "id": 6,
+      "name": "Concurrent Meal Redemption Race-Condition Protection",
+      "targetTable": "meal_redemptions",
+      "mechanism": "PostgreSQL unique index concurrency serialization via Promise.all parallel Prisma clients",
+      "status": "PASS",
+      "evidence": "Exactly 1 transaction succeeded and 1 was serialized/rejected with code 23505 by PostgreSQL engine"
+    },
+    {
+      "id": 7,
+      "name": "Double-Entry Ledger Balancing (Zero-Sum Invariant Trigger)",
+      "targetTable": "financial_transactions & ledger_entries",
+      "mechanism": "trg_verify_financial_transaction_posting BEFORE UPDATE ON financial_transactions",
+      "status": "PASS",
+      "evidence": "Trigger rejected POSTED transition with 'Double-entry integrity violation: Transaction cannot be POSTED with fewer than 2 ledger entries / unbalanced debits and credits'"
+    },
+    {
+      "id": 8,
+      "name": "Posted Ledger Entry Immutability (Mutation Prevention Trigger)",
+      "targetTable": "ledger_entries",
+      "mechanism": "trg_prevent_ledger_entry_mutation BEFORE UPDATE OR DELETE ON ledger_entries",
+      "status": "PASS",
+      "evidence": "Trigger rejected both UPDATE and DELETE of POSTED ledger entry with 'Financial ledger immutability violation: Ledger entries for POSTED transaction cannot be modified or deleted'"
+    },
+    {
+      "id": 9,
+      "name": "Payment Allocation & Refund Integrity (Trigger & Check Constraints)",
+      "targetTable": "payment_allocations & payments",
+      "mechanism": "trg_verify_payment_allocation, trg_verify_payment_refund & chk_payments_refunded_amount_valid",
+      "status": "PASS",
+      "evidence": "Over-allocation rejected with 'Payment allocation violation: Net allocated amount (600.00) exceeds available unrefunded payment amount (500.00)'; Over-refund rejected with 'Payment refund violation: Total refunded amount (600.00) exceeds original payment amount (500.00)'"
+    },
+    {
+      "id": 10,
+      "name": "Audit Log UPDATE / DELETE Immutability (Row-Level Triggers)",
+      "targetTable": "audit_logs",
+      "mechanism": "trg_prevent_audit_logs_update & trg_prevent_audit_logs_delete BEFORE UPDATE OR DELETE",
+      "status": "PASS",
+      "evidence": "Trigger rejected UPDATE with 'chk_audit_logs_append_only: audit_logs records are strictly append-only and cannot be modified'; rejected DELETE with 'chk_audit_logs_append_only: audit_logs records are strictly append-only and cannot be deleted'"
+    },
+    {
+      "id": 11,
+      "name": "Audit Log TRUNCATE Protection (Statement-Level Trigger)",
+      "targetTable": "audit_logs",
+      "mechanism": "trg_prevent_audit_logs_truncate BEFORE TRUNCATE ON audit_logs FOR EACH STATEMENT",
+      "status": "PASS",
+      "evidence": "Trigger rejected TRUNCATE with 'chk_audit_logs_append_only: audit_logs table is strictly append-only; TRUNCATE operations are forbidden'"
+    }
+  ]
+}

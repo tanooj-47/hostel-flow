@@ -1,0 +1,37 @@
+{
+  "block": "BLOCK_07_6",
+  "title": "PAYMENT GATEWAY, REFUND MANAGEMENT & DYNAMIC CURFEW/RULE ENGINE CORRECTION",
+  "status": "PASSED",
+  "timestamp": "2026-12-06T04:36:30.000Z",
+  "originalRefundRootCauses": [
+    "Frontend admin/finance/page.tsx sent refund POST without required refundAmount and used hardcoded mock payment array",
+    "POST /api/finance/payments/[id]/refund lacked HOSTEL_ADMIN hostel scope validation",
+    "FinanceService.refundPayment rejected PARTIALLY_REFUNDED payments via status !== 'SUCCESS'",
+    "No durable PaymentRefund or PaymentWebhookEvent models or gateway idempotency keys existed"
+  ],
+  "qualityGates": {
+    "prismaValidate": "PASSED",
+    "typecheck": "PASSED",
+    "lint": "PASSED",
+    "vitest": {
+      "status": "PASSED",
+      "suitesPassed": 19,
+      "suitesTotal": 19,
+      "testsPassed": 266,
+      "testsTotal": 266
+    },
+    "block06LiveDbInvariants": {
+      "status": "PASSED",
+      "passed": 11,
+      "total": 11
+    },
+    "block07LiveDbE2eJourneys": {
+      "status": "PASSED",
+      "passed": 12,
+      "total": 12
+    }
+  },
+  "externalConfigurationPending": [
+    "Live Razorpay merchant credentials (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET) in .env"
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+coverage
+package-lock.json
+HOSTELFLOW_ARCHITECTURE_BLUEPRINT.md
+docs/*.md
+
+
