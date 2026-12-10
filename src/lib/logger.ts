@@ -3,6 +3,7 @@ type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 interface LogPayload {
   message: string;
   context?: string;
+  correlationId?: string;
   data?: Record<string, unknown>;
   error?: Error | unknown;
 }
@@ -15,7 +16,7 @@ const LOG_PRIORITY: Record<LogLevel, number> = {
 };
 
 const SENSITIVE_KEY_PATTERN =
-  /password|passwordhash|token|secret|jwt|authorization|cookie|session|privatekey|cvv/i;
+  /password|passwordhash|token|secret|jwt|authorization|cookie|session|privatekey|cvv|database_url|connectionstring|apikey|qrsecret|x-razorpay-signature/i;
 
 function redactSensitiveData<T>(obj: T): T {
   if (obj === null || obj === undefined) return obj;
@@ -59,6 +60,9 @@ export class Logger {
       timestamp,
       level: level.toUpperCase(),
       context: payload.context || 'App',
+      ...(payload.correlationId
+        ? { correlationId: payload.correlationId }
+        : {}),
       message: payload.message,
       ...(sanitizedData ? { data: sanitizedData } : {}),
       ...(payload.error instanceof Error

@@ -1,0 +1,62 @@
+# ==============================================================================
+# HostelFlow — Dedicated Local LAN Deployment (Docker Compose)
+# ==============================================================================
+# Completely isolated from any existing containers (such as scout-postgis).
+# Uses a dedicated PostgreSQL 16 volume and a dedicated port mapping (5433)
+# so it never collides with host port 5432.
+# ==============================================================================
+
+services:
+  hostelflow-db:
+    image: postgres:16-alpine
+    container_name: hostelflow-local-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${LOCAL_DB_USER:-hostelflow_local_admin}
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD in .env.local}
+      POSTGRES_DB: ${LOCAL_DB_NAME:-hostelflow_local}
+    ports:
+      - '${LOCAL_DB_PORT:-5433}:5432'
+    volumes:
+      - hostelflow_local_pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${LOCAL_DB_USER:-hostelflow_local_admin} -d ${LOCAL_DB_NAME:-hostelflow_local}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hostelflow-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hostelflow-local-app
+    restart: unless-stopped
+    depends_on:
+      hostelflow-db:
+        condition: service_healthy
+    ports:
+      - '0.0.0.0:${PORT:-3000}:3000'
+    environment:
+      NODE_ENV: production
+      DEPLOYMENT_TARGET: local
+      PORT: 3000
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      DATABASE_URL: postgresql://${LOCAL_DB_USER:-hostelflow_local_admin}:${LOCAL_DB_PASSWORD}@hostelflow-db:5432/${LOCAL_DB_NAME:-hostelflow_local}?schema=public
+      EXPECTED_DATABASE_NAME: ${LOCAL_DB_NAME:-hostelflow_local}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (>=32 chars) in .env.local}
+      REQUIRE_PROD_SECRETS: 'true'
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      ENABLE_HSTS: ${ENABLE_HSTS:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PAYMENT_GATEWAY_MODE: test
+
+volumes:
+  hostelflow_local_pgdata:
+    name: hostelflow_local_pgdata

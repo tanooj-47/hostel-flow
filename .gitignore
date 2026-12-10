@@ -19,6 +19,8 @@
 .env
 .env*.local
 !.env.example
+!.env.local.example
+!.env.cloud.example
 
 # Debug and runtime logs
 npm-debug.log*
@@ -42,6 +44,9 @@ Thumbs.db
 # TypeScript declaration cache
 *.tsbuildinfo
 next-env.d.ts
+
+# Local database backups
+/backups
 
 # Prisma local artifacts (if applicable)
 prisma/*.db

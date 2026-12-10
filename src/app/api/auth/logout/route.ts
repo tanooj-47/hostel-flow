@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { shouldUseSecureCookie } from '@/config/env';
 
 export async function POST() {
+  const secureCookie = shouldUseSecureCookie();
   const response = NextResponse.json({
     success: true,
     message: 'Logged out successfully',
@@ -10,7 +12,7 @@ export async function POST() {
   response.cookies.delete('hostelflow_session');
   response.cookies.set('hostelflow_session', '', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: secureCookie,
     sameSite: 'lax',
     path: '/',
     maxAge: 0,
