@@ -92,7 +92,7 @@ describe('Block 08 — Dual-Deployment, Security & Reliability', () => {
   });
 
   describe('Database backup/restore safety guards', () => {
-    it('refuses to back up or restore the protected scout database', () => {
+    it('refuses to back up or restore protected databases (scout, hostelflow, hostelflow_local)', () => {
       let backupBlocked = false;
       try {
         execFileSync('node', ['scripts/db-backup.mjs', '--db', 'scout'], {
@@ -102,6 +102,20 @@ describe('Block 08 — Dual-Deployment, Security & Reliability', () => {
         backupBlocked = err.status === 1;
       }
       expect(backupBlocked).toBe(true);
+
+      for (const protectedDb of ['hostelflow_local', 'hostelflow', 'scout']) {
+        let restoreBlocked = false;
+        try {
+          execFileSync(
+            'node',
+            ['scripts/db-restore.mjs', '--db', protectedDb],
+            { stdio: 'pipe' }
+          );
+        } catch (err: any) {
+          restoreBlocked = err.status === 1;
+        }
+        expect(restoreBlocked).toBe(true);
+      }
     });
   });
 

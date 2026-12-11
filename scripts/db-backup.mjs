@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
  * HostelFlow — Safe PostgreSQL Backup Script
- * Uses pg_dump inside the target Docker container (or host pg_dump) to create
- * a custom-format compressed backup (.dump) with SHA-256 verification.
+ * Uses pg_dump inside the target Docker container to create a custom-format
+ * compressed backup (.dump) with SHA-256 verification.
  *
- * SAFETY: Explicitly refuses to target the separate `scout` database.
+ * SAFETY: Explicitly refuses to target the protected `scout` database.
  *
  * Usage:
- *   node scripts/db-backup.mjs --container scout-postgis --user hostelflow_admin --db hostelflow
  *   node scripts/db-backup.mjs --container hostelflow-local-postgres --user hostelflow_local_admin --db hostelflow_local
  */
 import { execFileSync } from 'node:child_process';
@@ -26,10 +25,12 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const container = args.container || 'scout-postgis';
-const dbUser = args.user || 'hostelflow_admin';
-const dbName = args.db || 'hostelflow';
-const outDir = path.resolve(args.outDir || path.join(process.cwd(), 'backups'));
+const container = args.container || 'hostelflow-local-postgres';
+const dbUser = args.user || 'hostelflow_local_admin';
+const dbName = args.db || 'hostelflow_local';
+const outDir = path.resolve(
+  args.outDir || path.join(process.cwd(), 'backups', 'local')
+);
 
 if (
   dbName.toLowerCase() === 'scout' ||
@@ -45,8 +46,42 @@ fs.mkdirSync(outDir, { recursive: true });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const outFile = path.join(outDir, `${dbName}_${stamp}.dump`);
 
+if (fs.existsSync(outFile)) {
+  console.error(`❌ Refusing to overwrite existing backup file: ${outFile}`);
+  process.exit(1);
+}
+
+const pgDumpVersion = execFileSync(
+  'docker',
+  ['exec', container, 'pg_dump', '--version'],
+  { encoding: 'utf8' }
+).trim();
+
+const identity = execFileSync(
+  'docker',
+  [
+    'exec',
+    container,
+    'psql',
+    '-U',
+    dbUser,
+    '-d',
+    dbName,
+    '-tAc',
+    "SELECT current_database() || ':' || current_user;",
+  ],
+  { encoding: 'utf8' }
+).trim();
+
+if (identity !== `${dbName}:${dbUser}`) {
+  console.error(
+    `❌ Database identity mismatch: expected ${dbName}:${dbUser}, got ${identity}`
+  );
+  process.exit(1);
+}
+
 console.log(
-  `Creating compressed PostgreSQL backup of "${dbName}" from container "${container}"...`
+  `Creating compressed PostgreSQL backup (${pgDumpVersion}) of "${dbName}" from container "${container}"...`
 );
 const dumpBuffer = execFileSync(
   'docker',

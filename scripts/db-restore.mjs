@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * HostelFlow — Safe PostgreSQL Restore & Verification Script
- * Restores a .dump archive into an explicitly named target database after
- * verifying SHA-256 checksum and refusing protected database names (`scout`, `postgres`).
+ * Restores a .dump archive into an explicitly named isolated target database
+ * after verifying SHA-256 checksum and refusing protected database names.
  *
  * Usage:
- *   node scripts/db-restore.mjs --file backups/hostelflow_...dump --container scout-postgis --user hostelflow_admin --db hostelflow_restore_test
+ *   node scripts/db-restore.mjs --file backups/local/hostelflow_local_...dump --container hostelflow-local-postgres --user hostelflow_local_admin --db hostelflow_restore_verify
  */
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -24,20 +24,23 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 const dumpFile = args.file ? path.resolve(args.file) : '';
-const container = args.container || 'scout-postgis';
-const dbUser = args.user || 'hostelflow_admin';
+const container = args.container || 'hostelflow-local-postgres';
+const dbUser = args.user || 'hostelflow_local_admin';
 const targetDb = args.db || '';
 
-if (!dumpFile || !fs.existsSync(dumpFile)) {
-  console.error('❌ Backup file not found. Pass --file <path-to-dump>.');
-  process.exit(1);
-}
 if (!targetDb) {
   console.error('❌ Target database name is required via --db <target_db>.');
   process.exit(1);
 }
 
-const forbidden = new Set(['scout', 'postgres', 'template0', 'template1']);
+const forbidden = new Set([
+  'hostelflow_local',
+  'hostelflow',
+  'scout',
+  'postgres',
+  'template0',
+  'template1',
+]);
 if (
   forbidden.has(targetDb.toLowerCase()) ||
   dbUser.toLowerCase() === 'scout_admin'
@@ -45,6 +48,11 @@ if (
   console.error(
     `❌ SAFETY BLOCK: Refusing to restore into protected database "${targetDb}".`
   );
+  process.exit(1);
+}
+
+if (!dumpFile || !fs.existsSync(dumpFile)) {
+  console.error('❌ Backup file not found. Pass --file <path-to-dump>.');
   process.exit(1);
 }
 
@@ -62,8 +70,37 @@ if (fs.existsSync(shaFile)) {
   console.log(`✅ SHA-256 checksum verified: ${actualSha}`);
 }
 
+const pgRestoreVersion = execFileSync(
+  'docker',
+  ['exec', container, 'pg_restore', '--version'],
+  { encoding: 'utf8' }
+).trim();
+
+const identity = execFileSync(
+  'docker',
+  [
+    'exec',
+    container,
+    'psql',
+    '-U',
+    dbUser,
+    '-d',
+    targetDb,
+    '-tAc',
+    "SELECT current_database() || ':' || current_user;",
+  ],
+  { encoding: 'utf8' }
+).trim();
+
+if (identity !== `${targetDb}:${dbUser}`) {
+  console.error(
+    `❌ Target database identity mismatch: expected ${targetDb}:${dbUser}, got ${identity}`
+  );
+  process.exit(1);
+}
+
 console.log(
-  `Restoring "${path.basename(dumpFile)}" into "${targetDb}" on container "${container}"...`
+  `Restoring "${path.basename(dumpFile)}" (${pgRestoreVersion}) into "${targetDb}" on container "${container}"...`
 );
 execFileSync(
   'docker',
@@ -76,8 +113,7 @@ execFileSync(
     dbUser,
     '-d',
     targetDb,
-    '--clean',
-    '--if-exists',
+    '--exit-on-error',
     '--no-owner',
     '--no-privileges',
   ],

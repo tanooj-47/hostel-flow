@@ -57,6 +57,20 @@
     "cloudDeployment": {
       "status": "CONFIGURED_NOT_DEPLOYED",
       "reason": "Requires user-provided cloud hosting account, managed PostgreSQL 16 instance, and HTTPS domain"
+    },
+    "backupAndRestore": {
+      "status": "VERIFIED",
+      "backupFile": "backups/local/hostelflow_local_2026-12-11T00-58-35-670Z.dump",
+      "sizeBytes": 298930,
+      "sha256": "c8c1a140ac5a57688bbbeee4b3d0927173dae066057578f293b78b008fde2dc7",
+      "archiveTocEntries": 623,
+      "restoreTargetDatabase": "hostelflow_restore_verify",
+      "tablesVerified": 53,
+      "constraintsVerified": 213,
+      "indexesVerified": 311,
+      "triggersVerified": 18,
+      "rowCountMismatches": 0,
+      "migrationsApplied": 14
     }
   }
 }
