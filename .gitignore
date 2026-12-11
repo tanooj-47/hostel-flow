@@ -17,12 +17,13 @@
 
 # Environment variables
 .env
-.env*.local
+.env.*
 !.env.example
 !.env.local.example
 !.env.cloud.example
 
 # Debug and runtime logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -45,9 +46,14 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
-# Local database backups
-/backups
+# Local database backups & database artifacts
+/backups/
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
 
-# Prisma local artifacts (if applicable)
-prisma/*.db
-prisma/*.db-journal
+# Private credentials & certificates
+*.pem
+*.key
