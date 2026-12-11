@@ -55,8 +55,12 @@
       "secondLanDeviceTested": false
     },
     "cloudDeployment": {
-      "status": "CONFIGURED_NOT_DEPLOYED",
-      "reason": "Requires user-provided cloud hosting account, managed PostgreSQL 16 instance, and HTTPS domain"
+      "status": "PREPARED_NOT_DEPLOYED",
+      "githubRemoteConfigured": false,
+      "ciWorkflow": ".github/workflows/ci.yml (Node 22, zero auto-deploy)",
+      "standaloneVerified": true,
+      "migrationsVerifiedUtf8": 14,
+      "reason": "Requires user-provided GitHub repository URL, cloud hosting account, managed PostgreSQL 16 instance, and HTTPS domain"
     },
     "backupAndRestore": {
       "status": "VERIFIED",
