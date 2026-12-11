@@ -40,4 +40,4 @@
 
 1. **Docker Daemon / PostgreSQL Offline in Current Session:** `dockerDesktopLinuxEngine` pipe and `localhost:5432` were unavailable during Block 08 execution, preventing live execution of `docker compose -f docker-compose.local.yml up`, live `db-backup.mjs`/`db-restore.mjs` against PostgreSQL, and live concurrency benchmarks.
 2. **Cloud Credentials & Provisioning:** No cloud provider, managed PostgreSQL 16 instance, or HTTPS domain was supplied; cloud deployment remains **Configured, Not Deployed**.
-3. **Production Dependency Advisories:** `npm audit --omit=dev` reported 3 advisories (`next`, `postcss`, `zod`) requiring major-version upgrades scheduled outside Block 08.
+3. **Production Dependency Advisories:** After upgrading `next` (`14.2.18` -> `14.2.35`) and `postcss` (`8.4.31` -> `8.5.32` via `overrides`), PostCSS advisories are **FIXED** (0 remaining) and 9 Next.js `14.2.x` advisories are **FIXED**. Two advisories remain **UNRESOLVED** because they require major-version migrations (`next` `<=15.5.28` -> `16.5.1` Critical; `zod` `<4.6.6` -> `4.6.7` High).

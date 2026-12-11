@@ -27,8 +27,15 @@
     },
     "npmAuditProduction": {
       "critical": 1,
-      "high": 2,
-      "packages": ["next", "postcss", "zod"]
+      "high": 1,
+      "resolved": [
+        "postcss (8.4.31 -> 8.5.32)",
+        "next 14.2.x patches (14.2.18 -> 14.2.35)"
+      ],
+      "unresolved": [
+        "next (<=15.5.28, requires Next.js 16 major migration)",
+        "zod (<4.6.6, requires Zod v4 major migration)"
+      ]
     }
   },
   "environments": {
