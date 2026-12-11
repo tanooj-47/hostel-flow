@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- HostelFlow rounded product badge (#2563EB primary with crisp #1E40AF border for light/dark tab contrast) -->
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#2563EB" stroke="#1E40AF" stroke-width="1.5" />
+  <!-- Architectural hostel towers + pitched roof forming the HostelFlow H monogram -->
+  <!-- Left & right residential towers -->
+  <path
+    d="M7 12.5L11 9.5L13 11V24H7V12.5Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M25 12.5L21 9.5L19 11V24H25V12.5Z"
+    fill="#FFFFFF"
+  />
+  <!-- Connecting skybridge / crossbar of the H -->
+  <rect x="12.5" y="14.5" width="7" height="3.5" fill="#FFFFFF" />
+  <!-- Hostel window accents (deep brand blue) -->
+  <rect x="9" y="13.5" width="2" height="2" rx="0.4" fill="#1E40AF" />
+  <rect x="21" y="13.5" width="2" height="2" rx="0.4" fill="#1E40AF" />
+  <!-- Subtle cyan flow/roof accent bar -->
+  <rect x="13" y="7.5" width="6" height="2.2" rx="1.1" fill="#93C5FD" />
+</svg>

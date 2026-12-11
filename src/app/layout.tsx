@@ -6,9 +6,6 @@ export const metadata: Metadata = {
   title: 'HostelFlow — Smart Hostel Management Platform',
   description:
     'Manage. Monitor. Simplify. Enterprise-grade hostel management with offline tolerance and verifiable financial controls.',
-  icons: {
-    icon: '/favicon.ico',
-  },
   manifest: '/manifest.json',
 };
 
