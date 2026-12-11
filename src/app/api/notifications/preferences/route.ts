@@ -5,25 +5,27 @@ import { NotificationService } from '@/modules/notifications/notification.servic
 import { formatErrorResponse } from '@/lib/errors';
 
 const updatePreferencesSchema = z.object({
-  preferences: z.array(
-    z.object({
-      category: z.enum([
-        'LEAVE',
-        'PERMISSION',
-        'GATE_MOVEMENT',
-        'RULE_VIOLATION',
-        'EMERGENCY',
-        'MESS',
-        'FINANCIAL',
-        'REIMBURSEMENT',
-        'HOSTEL_ALLOCATION',
-        'ACCOUNT',
-        'SYSTEM',
-      ]),
-      channel: z.enum(['IN_APP', 'EMAIL']),
-      isEnabled: z.boolean(),
-    })
-  ),
+  preferences: z
+    .array(
+      z.object({
+        category: z.enum([
+          'LEAVE',
+          'PERMISSION',
+          'GATE_MOVEMENT',
+          'RULE_VIOLATION',
+          'EMERGENCY',
+          'MESS',
+          'FINANCIAL',
+          'REIMBURSEMENT',
+          'HOSTEL_ALLOCATION',
+          'ACCOUNT',
+          'SYSTEM',
+        ]),
+        channel: z.enum(['IN_APP', 'EMAIL']),
+        isEnabled: z.boolean(),
+      })
+    )
+    .max(50),
 });
 
 export async function GET(request: NextRequest) {

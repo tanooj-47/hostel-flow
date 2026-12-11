@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Card, CardContent } from './Card';
 import { cn } from '@/lib/utils';
 import { LucideIcon, TrendingUp, TrendingDown } from 'lucide-react';

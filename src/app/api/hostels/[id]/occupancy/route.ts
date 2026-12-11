@@ -5,11 +5,12 @@ import { formatErrorResponse } from '@/lib/errors';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAuth(request);
-    const summary = await HostelService.getOccupancySummary(params.id);
+    const { id } = await params;
+    const summary = await HostelService.getOccupancySummary(id);
     return NextResponse.json({ success: true, data: summary });
   } catch (error) {
     const { statusCode, body } = formatErrorResponse(error);

@@ -23,13 +23,13 @@ const requestReportSchema = z.object({
   ]),
   format: z.enum(['PDF', 'CSV', 'XLSX']).optional(),
   hostelId: z.string().uuid().optional(),
-  parameters: z.record(z.any()).optional(),
+  parameters: z.record(z.string(), z.any()).optional(),
   dateRangeStart: z.string().datetime().optional(),
   dateRangeEnd: z.string().datetime().optional(),
   isScheduled: z.boolean().optional(),
   scheduleCron: z.string().optional(),
   timezone: z.string().optional(),
-  deliveryPreferences: z.record(z.any()).optional(),
+  deliveryPreferences: z.record(z.string(), z.any()).optional(),
 });
 
 export async function POST(request: NextRequest) {

@@ -10,23 +10,25 @@ const syncBatchSchema = z.object({
   gateDeviceId: z.string().uuid(),
   batchIdempotencyKey: z.string().min(1),
   keyVersionNumber: z.number().int().positive(),
-  events: z.array(
-    z.object({
-      clientEventId: z.string().min(1),
-      qrTokenJti: z.string().min(1),
-      studentId: z.string().uuid(),
-      direction: z.enum(['ENTRY', 'EXIT']),
-      deviceReportedAt: z.string(),
-      verificationMethod: z
-        .enum([
-          'ED25519_QR_ONLINE',
-          'ED25519_QR_OFFLINE',
-          'GUARD_MANUAL_OVERRIDE',
-          'BIOMETRIC_FALLBACK',
-        ])
-        .optional(),
-    })
-  ),
+  events: z
+    .array(
+      z.object({
+        clientEventId: z.string().min(1),
+        qrTokenJti: z.string().min(1),
+        studentId: z.string().uuid(),
+        direction: z.enum(['ENTRY', 'EXIT']),
+        deviceReportedAt: z.string(),
+        verificationMethod: z
+          .enum([
+            'ED25519_QR_ONLINE',
+            'ED25519_QR_OFFLINE',
+            'GUARD_MANUAL_OVERRIDE',
+            'BIOMETRIC_FALLBACK',
+          ])
+          .optional(),
+      })
+    )
+    .max(500),
 });
 
 export async function POST(request: NextRequest) {

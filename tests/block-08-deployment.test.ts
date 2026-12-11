@@ -104,4 +104,25 @@ describe('Block 08 — Dual-Deployment, Security & Reliability', () => {
       expect(backupBlocked).toBe(true);
     });
   });
+
+  describe('Zod 4 schema bounds & record validation', () => {
+    it('rejects oversized array payloads and validates string-keyed records under Zod 4', async () => {
+      const { z } = await import('zod');
+      const bounded = z.object({
+        events: z.array(z.string()).max(500),
+        policyConfig: z.record(z.string(), z.unknown()).optional(),
+      });
+
+      const oversized = bounded.safeParse({
+        events: Array.from({ length: 501 }, (_, i) => `evt-${i}`),
+      });
+      expect(oversized.success).toBe(false);
+
+      const valid = bounded.safeParse({
+        events: ['evt-1'],
+        policyConfig: { gracePeriodMinutes: 15 },
+      });
+      expect(valid.success).toBe(true);
+    });
+  });
 });

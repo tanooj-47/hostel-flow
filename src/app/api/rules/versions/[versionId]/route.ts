@@ -11,7 +11,7 @@ const updateDraftSchema = z.object({
   effectiveFrom: z.string().optional(),
   effectiveTo: z.string().nullable().optional(),
   changeReason: z.string().optional(),
-  policyConfig: z.record(z.unknown()).optional(),
+  policyConfig: z.record(z.string(), z.unknown()).optional(),
   schedules: z
     .array(
       z.object({

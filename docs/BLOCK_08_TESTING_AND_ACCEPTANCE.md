@@ -16,8 +16,9 @@
 | TypeScript Typecheck | `npm run typecheck` | **PASSED** | `0` errors (`tsc --noEmit`) |
 | ESLint Analysis | `npm run lint` | **PASSED** | `0` warnings, `0` errors |
 | Prettier Check | `npm run format:check` | **PASSED** | All matched files formatted |
-| Vitest Suite | `npm test` | **PASSED** | **21/21 files, 283/283 tests passed** (includes 6 new Block 08 tests) |
-| Production Build | `npm run build` | **PASSED** | **83/83 routes** + `26.5 kB` Middleware (`output: 'standalone'`) |
+| Vitest Suite | `npm test` | **PASSED** | **21/21 files, 284/284 tests passed** (all 283 baseline tests + 1 Zod 4 validation test) |
+| Production Build | `npm run build` | **PASSED** | `next@16.5.1` (`output: 'standalone'`), **82** app routes + `_not-found` + Proxy (Middleware) |
+| Production Security Audit | `npm audit --omit=dev` | **PASSED** | **0 vulnerabilities** (`next@16.5.1`, `postcss@8.5.32`, `zod@4.6.7`) |
 
 ---
 
@@ -40,4 +41,4 @@
 
 1. **Docker Daemon / PostgreSQL Offline in Current Session:** `dockerDesktopLinuxEngine` pipe and `localhost:5432` were unavailable during Block 08 execution, preventing live execution of `docker compose -f docker-compose.local.yml up`, live `db-backup.mjs`/`db-restore.mjs` against PostgreSQL, and live concurrency benchmarks.
 2. **Cloud Credentials & Provisioning:** No cloud provider, managed PostgreSQL 16 instance, or HTTPS domain was supplied; cloud deployment remains **Configured, Not Deployed**.
-3. **Production Dependency Advisories:** After upgrading `next` (`14.2.18` -> `14.2.35`) and `postcss` (`8.4.31` -> `8.5.32` via `overrides`), PostCSS advisories are **FIXED** (0 remaining) and 9 Next.js `14.2.x` advisories are **FIXED**. Two advisories remain **UNRESOLVED** because they require major-version migrations (`next` `<=15.5.28` -> `16.5.1` Critical; `zod` `<4.6.6` -> `4.6.7` High).
+3. **Production Dependency Advisories:** Resolved in Step 1A by upgrading `next` (`16.5.1`), `postcss` (`8.5.32`), and `zod` (`4.6.7`). `npm audit --omit=dev` reports **0 vulnerabilities**.

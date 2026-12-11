@@ -72,7 +72,7 @@ function validateEnv(): Env {
   if (!parsed.success) {
     console.error(
       '❌ Invalid environment configuration:',
-      JSON.stringify(parsed.error.format(), null, 2)
+      JSON.stringify(z.treeifyError(parsed.error), null, 2)
     );
     throw new Error('Invalid environment configuration');
   }

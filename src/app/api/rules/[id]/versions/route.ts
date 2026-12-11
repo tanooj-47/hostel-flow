@@ -66,7 +66,7 @@ const createVersionSchema = z.object({
   effectiveTo: z.string().nullable().optional(),
   changeReason: z.string().optional(),
   policyConfig: policyConfigSchema,
-  schedules: z.array(scheduleSchema).min(1),
+  schedules: z.array(scheduleSchema).min(1).max(50),
 });
 
 export async function POST(

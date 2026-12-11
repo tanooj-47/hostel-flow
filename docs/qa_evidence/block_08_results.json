@@ -17,25 +17,27 @@
       "status": "PASSED",
       "suitesPassed": 21,
       "suitesTotal": 21,
-      "testsPassed": 283,
-      "testsTotal": 283
+      "testsPassed": 284,
+      "testsTotal": 284
     },
     "productionBuild": {
       "status": "PASSED",
+      "nextVersion": "16.5.1",
       "outputMode": "standalone",
       "routesCompiled": 83
     },
     "npmAuditProduction": {
-      "critical": 1,
-      "high": 1,
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 0,
+      "total": 0,
       "resolved": [
         "postcss (8.4.31 -> 8.5.32)",
-        "next 14.2.x patches (14.2.18 -> 14.2.35)"
+        "next (14.2.18 -> 16.5.1)",
+        "zod (3.25.76 -> 4.6.7)"
       ],
-      "unresolved": [
-        "next (<=15.5.28, requires Next.js 16 major migration)",
-        "zod (<4.6.6, requires Zod v4 major migration)"
-      ]
+      "unresolved": []
     }
   },
   "environments": {

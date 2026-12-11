@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { RuleEngineWorkspace } from '@/components/rules/RuleEngineWorkspace';
 
 export default function WardenRulesPage() {

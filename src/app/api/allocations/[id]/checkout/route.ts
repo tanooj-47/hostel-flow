@@ -10,7 +10,7 @@ const checkoutSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await requireRole(request, [
@@ -18,11 +18,12 @@ export async function POST(
       'HOSTEL_ADMIN',
       'WARDEN',
     ]);
+    const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const parsed = checkoutSchema.parse(body);
 
     const completed = await AllocationService.checkoutAllocation(
-      params.id,
+      id,
       parsed.checkOutDate ? new Date(parsed.checkOutDate) : new Date(),
       user.id
     );

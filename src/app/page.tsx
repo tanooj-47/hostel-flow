@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { useAuth, getRoleDashboardPath } from '@/contexts/AuthContext';
 import {

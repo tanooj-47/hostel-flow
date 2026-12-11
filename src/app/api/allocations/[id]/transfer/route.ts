@@ -11,7 +11,7 @@ const transferSchema = z.object({
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await requireRole(request, [
@@ -19,11 +19,12 @@ export async function POST(
       'HOSTEL_ADMIN',
       'WARDEN',
     ]);
+    const { id } = await params;
     const body = await request.json();
     const parsed = transferSchema.parse(body);
 
     const newAllocation = await AllocationService.transferAllocation({
-      currentAllocationId: params.id,
+      currentAllocationId: id,
       newBedId: parsed.newBedId,
       transferDate: parsed.transferDate
         ? new Date(parsed.transferDate)
