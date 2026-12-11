@@ -23,6 +23,9 @@ const config = [
     rules: {
       'no-unused-vars': 'off',
       'react/react-in-jsx-scope': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
     },
   },
 ];

@@ -28,7 +28,7 @@
 |---|---|---|
 | **Block 08.0 Git Baseline** | **Implemented & Verified** | Initialized commit `908f843` on `main`, tagged `v0.7.7-block-07.7` |
 | **Block 08.1 Architecture** | **Implemented** | Documented in [BLOCK_08_DEPLOYMENT_ARCHITECTURE.md](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/docs/BLOCK_08_DEPLOYMENT_ARCHITECTURE.md) |
-| **Block 08.2 Local Deployment** | **Configured / Live Docker Blocked** | [docker-compose.local.yml](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/docker-compose.local.yml) & [.env.local.example](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/.env.local.example) created; live container startup blocked because Docker daemon (`dockerDesktopLinuxEngine`) is not running |
+| **Block 08.2 Local Deployment** | **RUNNING & VERIFIED** | `hostelflow-local-app` (`node:22-alpine` `v22.24.0`, `0.0.0.0:3005->3000/tcp`) & `hostelflow-local-postgres` (`PG 16.16`, `0.0.0.0:5433->5432/tcp`) healthy; `14/14` migrations + seed applied; `8/8` live API workflow suites, homepage/login SSR, HTTP LAN cookie, app/DB restart persistence, and host LAN IPv4 (`192.168.31.153:3005`) verified. Second-device LAN test: **NOT TESTED**. |
 | **Block 08.3 Cloud Deployment** | **Configured / Not Deployed** | [Dockerfile](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/Dockerfile), [.env.cloud.example](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/.env.cloud.example), and [ci.yml](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/.github/workflows/ci.yml) verified via `next build`; live cloud deploy blocked pending user cloud account, managed PG 16, and domain |
 | **Block 08.4 Backup & Recovery** | **Configured / Live Restore Blocked** | [db-backup.mjs](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/scripts/db-backup.mjs) & [db-restore.mjs](file:///c:/Users/TANOOJ/OneDrive/Desktop/Smart%20Hostel/scripts/db-restore.mjs) implemented; `scout` refusal tested in Vitest; live `pg_dump`/`pg_restore` blocked by stopped Docker daemon |
 | **Block 08.5 Security Hardening** | **Implemented & Tested** | `shouldUseSecureCookie()`, `checkRateLimit()` on `/api/auth/login`, conditional HSTS, `Logger` secret redaction, `X-Request-Id` middleware, `npm audit --omit=dev` documented (3 major-upgrade advisories) |
@@ -39,6 +39,6 @@
 
 ## 3. Remaining Limitations & Blockers
 
-1. **Docker Daemon / PostgreSQL Offline in Current Session:** `dockerDesktopLinuxEngine` pipe and `localhost:5432` were unavailable during Block 08 execution, preventing live execution of `docker compose -f docker-compose.local.yml up`, live `db-backup.mjs`/`db-restore.mjs` against PostgreSQL, and live concurrency benchmarks.
+1. **Docker Daemon / Local Runtime:** Resolved in Step 2 (`hostelflow-local-app` and `hostelflow-local-postgres` running and verified); live `db-backup.mjs`/`db-restore.mjs` acceptance (Step 3) and second-device physical LAN testing remain pending.
 2. **Cloud Credentials & Provisioning:** No cloud provider, managed PostgreSQL 16 instance, or HTTPS domain was supplied; cloud deployment remains **Configured, Not Deployed**.
 3. **Production Dependency Advisories:** Resolved in Step 1A by upgrading `next` (`16.5.1`), `postcss` (`8.5.32`), and `zod` (`4.6.7`). `npm audit --omit=dev` reports **0 vulnerabilities**.

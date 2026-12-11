@@ -42,8 +42,17 @@
   },
   "environments": {
     "localDeployment": {
-      "status": "CONFIGURED_LIVE_BLOCKED",
-      "reason": "Docker daemon (dockerDesktopLinuxEngine) and PostgreSQL (localhost:5432) unavailable in current session"
+      "status": "RUNNING_AND_VERIFIED",
+      "dockerVersion": "29.9.2",
+      "nodeRuntime": "v22.24.0",
+      "containers": ["hostelflow-local-app", "hostelflow-local-postgres"],
+      "database": "hostelflow_local",
+      "hostPort": 3005,
+      "dbPort": 5433,
+      "migrationsApplied": 14,
+      "persistenceAndRestartVerified": true,
+      "lanHostIpVerified": "192.168.31.153:3005",
+      "secondLanDeviceTested": false
     },
     "cloudDeployment": {
       "status": "CONFIGURED_NOT_DEPLOYED",
