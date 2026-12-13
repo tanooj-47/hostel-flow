@@ -64,34 +64,31 @@ export default function HomePage() {
   ];
 
   return (
-    <main className="flex min-h-screen flex-col justify-between bg-slate-900 text-slate-100">
+    <main className="flex min-h-screen flex-col justify-between bg-slate-50 text-slate-900">
       {/* Header Navigation */}
-      <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center space-x-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-blue-400 font-extrabold tracking-tight text-white shadow-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-extrabold tracking-tight text-white shadow-sm">
               HF
             </div>
             <div>
-              <span className="text-lg font-bold tracking-tight text-white">
+              <span className="text-lg font-bold tracking-tight text-slate-900">
                 HostelFlow
               </span>
-              <span className="ml-2 hidden rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-400 sm:inline-block">
-                Production Ready
+              <span className="ml-2.5 hidden text-xs font-medium text-slate-500 sm:inline-block">
+                Manage. Monitor. Simplify.
               </span>
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <span className="hidden text-xs font-medium text-slate-400 md:inline">
-              Manage. Monitor. Simplify.
-            </span>
             {isLoading ? (
-              <div className="h-8 w-24 animate-pulse rounded-lg bg-slate-800" />
+              <div className="h-8 w-24 animate-pulse rounded-lg bg-slate-200" />
             ) : isAuthenticated && user && role ? (
               <div className="flex items-center space-x-3">
                 <Link
                   href={getRoleDashboardPath(role)}
-                  className="inline-flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-500"
+                  className="inline-flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   <span>Go to Dashboard</span>
@@ -99,7 +96,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400"
+                  className="inline-flex items-center space-x-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sign Out</span>
@@ -108,7 +105,7 @@ export default function HomePage() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-blue-500"
+                className="inline-flex items-center space-x-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 <span>Sign In to Portal</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -119,29 +116,29 @@ export default function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="max-w-3xl">
-          <div className="mb-4 inline-flex items-center space-x-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-blue-400" />
-            <span>Block 05 — Full Frontend & Role-Based Portals Complete</span>
+          <div className="mb-4 inline-flex items-center space-x-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+            <span>Smart Hostel Operations Platform</span>
           </div>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
             Smart Hostel Management Platform
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-400">
+          <p className="mt-4 text-base leading-relaxed text-slate-600">
             Commercial-grade hostel administration built for high-throughput
             gate security, verifiable double-entry financial audits, hostel-wide
             meal integrity, and zero-downtime offline tolerance.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium text-slate-300">
-              50 Models &bull; 12 Migrations Intact
+            <span className="shadow-xs rounded-md border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700">
+              Role-Based Access Control
             </span>
-            <span className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium text-slate-300">
-              27 Next.js App Router APIs
+            <span className="shadow-xs rounded-md border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700">
+              Live Gate &amp; Mess Verification
             </span>
-            <span className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium text-slate-300">
+            <span className="shadow-xs rounded-md border border-slate-200 bg-white px-3 py-1.5 font-medium text-slate-700">
               Asia/Kolkata (IST) Native
             </span>
           </div>
@@ -149,7 +146,7 @@ export default function HomePage() {
 
         {/* Role Portals Grid */}
         <div className="mt-14">
-          <h2 className="mb-6 text-xl font-bold tracking-tight text-white">
+          <h2 className="mb-6 text-xl font-bold tracking-tight text-slate-900">
             Institutional Role Portals
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -159,20 +156,20 @@ export default function HomePage() {
                 <Link
                   key={p.title}
                   href={p.href}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-850 p-6 shadow-lg transition-all hover:border-blue-500/50 hover:bg-slate-800/80"
+                  className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <div>
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-blue-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-base font-bold text-white transition-colors group-hover:text-blue-400">
+                    <h3 className="mt-4 text-base font-bold text-slate-900 transition-colors group-hover:text-blue-600">
                       {p.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
                       {p.desc}
                     </p>
                   </div>
-                  <div className="mt-5 flex items-center space-x-1 text-xs font-semibold text-blue-400 transition-transform group-hover:translate-x-1">
+                  <div className="mt-5 flex items-center space-x-1 text-xs font-semibold text-blue-600 transition-transform group-hover:translate-x-1">
                     <span>Enter Portal</span>
                     <ArrowRight className="h-3 w-3" />
                   </div>
@@ -184,11 +181,11 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-950 py-8">
+      <footer className="border-t border-slate-200 bg-white py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <p>&copy; 2026 HostelFlow &bull; Smart Hostel Management Platform</p>
-          <p className="mt-2 font-medium sm:mt-0">
-            Tagline: Manage. Monitor. Simplify.
+          <p className="mt-2 font-medium text-slate-600 sm:mt-0">
+            Manage. Monitor. Simplify.
           </p>
         </div>
       </footer>

@@ -55,6 +55,8 @@ export function Modal({
 
       {/* Modal Dialog */}
       <div
+        role="dialog"
+        aria-modal="true"
         className={cn(
           'relative z-10 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl',
           maxWidths[maxWidth]

@@ -4,15 +4,22 @@ import { StudentService } from '@/modules/students/student.service';
 import { formatErrorResponse } from '@/lib/errors';
 
 const registerSchema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid institutional email'),
-  rollNumber: z.string().min(2, 'Roll number must be at least 2 characters'),
-  department: z.string().optional(),
-  phoneNumber: z.string().optional(),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters'),
+  email: z.string().trim().email('Please enter a valid institutional email'),
+  rollNumber: z
+    .string()
+    .trim()
+    .min(2, 'Roll number must be at least 2 characters'),
+  department: z.string().trim().optional(),
+  phoneNumber: z.string().trim().optional(),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER', 'UNSPECIFIED']).optional(),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .optional(),
+    .regex(
+      /^(?=.*[A-Za-z])(?=.*\d).+$/,
+      'Password must contain at least one letter and one number'
+    ),
 });
 
 export async function POST(request: NextRequest) {
@@ -24,8 +31,9 @@ export async function POST(request: NextRequest) {
       fullName: parsed.fullName,
       email: parsed.email,
       rollNumber: parsed.rollNumber,
-      phoneNumber: parsed.phoneNumber,
-      password: parsed.password || 'HostelFlow@2026',
+      phoneNumber: parsed.phoneNumber || undefined,
+      gender: parsed.gender || 'UNSPECIFIED',
+      password: parsed.password,
     });
 
     return NextResponse.json(

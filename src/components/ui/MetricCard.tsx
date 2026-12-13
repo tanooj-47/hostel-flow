@@ -41,8 +41,8 @@ export function MetricCard({
       className={cn('overflow-hidden transition-all duration-200', className)}
     >
       <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div className="flex-1 space-y-1.5 pr-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-1.5 pr-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               {title}
             </p>

@@ -59,32 +59,10 @@ export default function WardenAllocationsPage() {
   const loadAllocations = async () => {
     setIsLoading(true);
     try {
-      // In production calls allocations API
-      setAllocations([
-        {
-          id: 'alloc-1',
-          studentId: 'std-1',
-          bedId: 'bed-101-A',
-          startDate: '2026-08-01',
-          allocationStatus: 'ACTIVE',
-          student: {
-            rollNumber: 'CS2026-042',
-            user: { fullName: 'Aarav Sharma' },
-          },
-          bed: {
-            bedCode: 'A',
-            room: {
-              roomNumber: '101',
-              floor: {
-                block: {
-                  blockName: 'Block A',
-                  hostel: { hostelName: 'Ganga Boys Hostel' },
-                },
-              },
-            },
-          },
-        },
-      ]);
+      const data = await api.get<AllocationRecord[]>(
+        '/api/allocations?limit=50'
+      );
+      setAllocations(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to load allocations:', err);
     } finally {

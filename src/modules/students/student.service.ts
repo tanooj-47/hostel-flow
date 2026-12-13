@@ -116,29 +116,36 @@ export class StudentService {
         },
       });
 
-      // 4. Auto-initialize Student Financial Account if General AR account exists
+      // 4. Auto-initialize Student Financial Account with a dedicated 1:1 GeneralAccount sub-ledger
       const arChart = await tx.chartOfAccounts.findFirst({
         where: { code: '1100' }, // Accounts Receivable
       });
 
       if (arChart) {
-        const arGeneralAccount = await tx.generalAccount.findFirst({
-          where: { chartId: arChart.id },
+        const studentGenAccount = await tx.generalAccount.upsert({
+          where: { accountNumber: `GA-SFA-${rollNumber}` },
+          update: {},
+          create: {
+            chartId: arChart.id,
+            accountNumber: `GA-SFA-${rollNumber}`,
+            name: `${input.fullName.trim()} Receivable`,
+            currency: 'INR',
+            currentBalance: new Prisma.Decimal(0),
+            isActive: true,
+          },
         });
 
-        if (arGeneralAccount) {
-          const accountNumber = `SFA-${rollNumber}`;
-          await tx.studentFinancialAccount.create({
-            data: {
-              studentId: student.id,
-              generalAccountId: arGeneralAccount.id,
-              accountNumber,
-              status: 'ACTIVE',
-              currency: 'INR',
-              creditLimit: new Prisma.Decimal(0),
-            },
-          });
-        }
+        const accountNumber = `SFA-${rollNumber}`;
+        await tx.studentFinancialAccount.create({
+          data: {
+            studentId: student.id,
+            generalAccountId: studentGenAccount.id,
+            accountNumber,
+            status: 'ACTIVE',
+            currency: 'INR',
+            creditLimit: new Prisma.Decimal(0),
+          },
+        });
       }
 
       // 5. Emit Domain & Audit Event

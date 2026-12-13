@@ -1,3 +1,5 @@
+import { ZodError } from 'zod';
+
 export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
@@ -77,6 +79,32 @@ export function formatErrorResponse(error: unknown): {
           code: error.code,
           message: error.message,
           ...(error.details ? { details: error.details } : {}),
+        },
+      },
+    };
+  }
+
+  // Zod validation errors -> HTTP 400 with field-level details
+  if (
+    error instanceof ZodError ||
+    (typeof error === 'object' &&
+      error !== null &&
+      'name' in error &&
+      (error as { name: string }).name === 'ZodError' &&
+      'issues' in error)
+  ) {
+    const issues = (error as ZodError).issues ?? [];
+    return {
+      statusCode: 400,
+      body: {
+        success: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: issues[0]?.message || 'Invalid request payload',
+          details: issues.map((i) => ({
+            path: i.path.join('.'),
+            message: i.message,
+          })),
         },
       },
     };

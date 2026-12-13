@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { MetricCard } from '@/components/ui/MetricCard';
+import { api } from '@/lib/api-client';
 import {
   Building2,
   Users,
@@ -16,13 +17,68 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+interface HostelSummaryItem {
+  id: string;
+  blocks?: Array<{
+    floors?: Array<{
+      rooms?: Array<{ capacity: number }>;
+    }>;
+  }>;
+}
+
+interface OccupancySummary {
+  totalAllocated: number;
+  insideCount: number;
+  outsideCount: number;
+}
+
 export default function AdminDashboardPage() {
-  const [stats] = useState({
-    totalHostels: 3,
-    totalBeds: 1250,
-    occupiedBeds: 1140,
-    totalCollections: 14250000,
+  const [stats, setStats] = useState({
+    totalHostels: 0,
+    totalBeds: 0,
+    occupiedBeds: 0,
+    insideCount: 0,
   });
+
+  useEffect(() => {
+    async function loadAdminMetrics() {
+      try {
+        const [hostelsRes, occupancyRes] = await Promise.all([
+          api.get<HostelSummaryItem[]>('/api/hostels?limit=50'),
+          api.get<OccupancySummary>('/api/movements/occupancy'),
+        ]);
+        const hostelList = Array.isArray(hostelsRes) ? hostelsRes : [];
+        const totalBeds = hostelList.reduce(
+          (hSum, h) =>
+            hSum +
+            (h.blocks || []).reduce(
+              (bSum, b) =>
+                bSum +
+                (b.floors || []).reduce(
+                  (fSum, f) =>
+                    fSum +
+                    (f.rooms || []).reduce(
+                      (rSum, r) => rSum + (r.capacity || 0),
+                      0
+                    ),
+                  0
+                ),
+              0
+            ),
+          0
+        );
+        setStats({
+          totalHostels: hostelList.length,
+          totalBeds,
+          occupiedBeds: occupancyRes?.totalAllocated ?? 0,
+          insideCount: occupancyRes?.insideCount ?? 0,
+        });
+      } catch (err) {
+        console.error('Failed to load admin metrics:', err);
+      }
+    }
+    loadAdminMetrics();
+  }, []);
 
   return (
     <ProtectedRoute allowedRoles={['HOSTEL_ADMIN', 'SUPER_ADMIN']}>
@@ -30,7 +86,7 @@ export default function AdminDashboardPage() {
         pageTitle="Institutional Master Administration"
         pageDescription="Enterprise governance, multi-hostel inventory, staff RBAC, and general ledger financial controls"
         actions={
-          <div className="flex space-x-2">
+          <div className="flex flex-wrap gap-2">
             <Link href="/admin/reports">
               <Button
                 variant="primary"
@@ -63,14 +119,14 @@ export default function AdminDashboardPage() {
           <MetricCard
             title="Total Bed Capacity"
             value={stats.totalBeds}
-            subtitle={`${stats.occupiedBeds} occupied (91.2%)`}
+            subtitle={`${stats.occupiedBeds} allocated (${stats.totalBeds > 0 ? Math.round((stats.occupiedBeds / stats.totalBeds) * 100) : 0}%)`}
             icon={Users}
             variant="emerald"
           />
           <MetricCard
-            title="Total Ledger Collections"
-            value={`₹${(stats.totalCollections / 100000).toFixed(1)}L`}
-            subtitle="Balanced General Ledger"
+            title="Inside Campus Now"
+            value={stats.insideCount}
+            subtitle={`${stats.occupiedBeds} active residents`}
             icon={CreditCard}
             variant="purple"
           />

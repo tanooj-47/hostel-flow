@@ -162,7 +162,7 @@ export function QrScanner({
 
           {/* Fallback / Inactive view */}
           {!isCameraActive && (
-            <div className="flex flex-col items-center justify-center p-8 text-center text-slate-400">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center text-slate-400">
               <div className="rounded-full bg-slate-800 p-4 text-slate-300">
                 <CameraOff className="h-8 w-8" />
               </div>

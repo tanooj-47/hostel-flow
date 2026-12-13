@@ -311,13 +311,14 @@ export class MessService {
   }
 
   /**
-   * Records meal opt-in or opt-out for demand forecasting.
+   * Records meal opt-in or opt-out for demand forecasting and persists to mess_attendance.
    */
   static async setMealOptIn(params: {
     studentId: string;
     mealDate: Date;
     mealType: 'BREAKFAST' | 'LUNCH' | 'SNACKS' | 'DINNER';
     optedIn: boolean;
+    actorUserId?: string;
   }) {
     const student = await prisma.student.findUnique({
       where: { id: params.studentId },
@@ -339,12 +340,80 @@ export class MessService {
     const hostelId = student.allocations[0]?.bed?.room?.floor?.block?.hostelId;
     if (!hostelId) throw AppError.badRequest('No active hostel allocation');
 
+    const facility = await prisma.messFacility.findFirst({
+      where: { hostelId, isActive: true },
+    });
+    if (!facility) {
+      throw AppError.notFound('No active mess facility found for your hostel');
+    }
+
+    const schedule = await prisma.mealSchedule.findFirst({
+      where: {
+        messFacilityId: facility.id,
+        mealType: params.mealType,
+        isActive: true,
+      },
+    });
+    if (!schedule) {
+      throw AppError.notFound(
+        `No active ${params.mealType} schedule found for ${facility.name}`
+      );
+    }
+
+    const normalizedDate = new Date(
+      params.mealDate.toISOString().slice(0, 10) + 'T00:00:00.000Z'
+    );
+
+    const existingRedemption = await prisma.mealRedemption.findFirst({
+      where: {
+        studentId: student.id,
+        hostelId,
+        mealDate: normalizedDate,
+        mealType: params.mealType,
+      },
+    });
+    if (existingRedemption && !params.optedIn) {
+      throw AppError.conflict(
+        `Cannot opt out of ${params.mealType} after meal has already been redeemed`
+      );
+    }
+
+    const attendance = await prisma.messAttendance.upsert({
+      where: {
+        unique_student_meal_attendance: {
+          studentId: student.id,
+          messFacilityId: facility.id,
+          mealDate: normalizedDate,
+          mealType: params.mealType,
+        },
+      },
+      update: {
+        attendanceState: params.optedIn ? 'EXPECTED' : 'OPTED_OUT',
+        isOptedOut: !params.optedIn,
+        recordedByUserId: params.actorUserId ?? null,
+      },
+      create: {
+        studentId: student.id,
+        messFacilityId: facility.id,
+        mealScheduleId: schedule.id,
+        mealDate: normalizedDate,
+        mealType: params.mealType,
+        attendanceState: params.optedIn ? 'EXPECTED' : 'OPTED_OUT',
+        isOptedOut: !params.optedIn,
+        captureMethod: 'MANUAL_STAFF',
+        recordedByUserId: params.actorUserId ?? null,
+      },
+    });
+
     return {
+      id: attendance.id,
       studentId: student.id,
-      mealDate: params.mealDate,
+      messFacilityId: facility.id,
+      mealDate: normalizedDate,
       mealType: params.mealType,
       optedIn: params.optedIn,
-      message: `Opt-${params.optedIn ? 'in' : 'out'} recorded for demand forecasting`,
+      attendanceState: attendance.attendanceState,
+      message: `Opt-${params.optedIn ? 'in' : 'out'} persisted for ${params.mealType}`,
     };
   }
 }

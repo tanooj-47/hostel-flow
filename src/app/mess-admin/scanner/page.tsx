@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -22,11 +22,43 @@ interface RedemptionOutcome {
 
 export default function MessAdminScannerPage() {
   const [mealType, setMealType] = useState('DINNER');
-  const facilityId = 'FACILITY-MAIN-MESS';
+  const [facilityId, setFacilityId] = useState<string>('');
+  const [facilityName, setFacilityName] = useState<string>('Main Dining Hall');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<RedemptionOutcome | null>(null);
 
+  useEffect(() => {
+    async function loadFacility() {
+      try {
+        const res = await api.get<{
+          facility?: { id: string; name: string } | null;
+          currentSession?: { mealType: string } | null;
+        }>('/api/mess/dashboard');
+        if (res?.facility?.id) {
+          setFacilityId(res.facility.id);
+          setFacilityName(res.facility.name);
+        }
+        if (res?.currentSession?.mealType) {
+          setMealType(res.currentSession.mealType);
+        }
+      } catch (err) {
+        console.error('Failed to resolve mess facility:', err);
+      }
+    }
+    loadFacility();
+  }, []);
+
   const handleScan = async (qrToken: string) => {
+    if (!facilityId) {
+      setResult({
+        success: false,
+        error: 'No active mess facility assigned to your account.',
+        mealType,
+        timestamp: new Date().toLocaleTimeString(),
+      });
+      return;
+    }
+
     setIsProcessing(true);
     setResult(null);
 
@@ -34,19 +66,20 @@ export default function MessAdminScannerPage() {
 
     try {
       const response = await api.post<{
-        redemption: {
-          id: string;
-          mealType: string;
-          mealDate: string;
-          redeemedAt: string;
-        };
+        redemptionId: string;
+        mealType: string;
+        mealDate: string;
         student?: {
           fullName: string;
           rollNumber: string;
         };
+        facility?: {
+          id: string;
+          name: string;
+        };
       }>('/api/mess/redemptions/scan', {
         credentialToken: qrToken,
-        facilityId,
+        messFacilityId: facilityId,
         mealType,
         mealDate: todayDate,
       });
@@ -54,9 +87,9 @@ export default function MessAdminScannerPage() {
       setResult({
         success: true,
         studentName: response.student?.fullName || 'Resident Student',
-        rollNumber: response.student?.rollNumber || 'CS2026-042',
+        rollNumber: response.student?.rollNumber || '—',
         mealType,
-        facilityName: 'Main Dining Hall',
+        facilityName: response.facility?.name || facilityName,
         timestamp: new Date().toLocaleTimeString(),
       });
     } catch (err: unknown) {

@@ -33,7 +33,7 @@ export class StudentLockManager {
     domainPrefix: string = STUDENT_LOCK_DOMAINS.ALLOCATION_REDEMPTION
   ): Prisma.Sql {
     const lockKey = `${domainPrefix}${studentId}`;
-    return Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0::bigint))`;
+    return Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0::bigint))::text`;
   }
 
   /**

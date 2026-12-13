@@ -1,180 +1,425 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
+import { Input, Select } from '@/components/ui/Input';
+import { Table, Column } from '@/components/ui/Table';
 import { api } from '@/lib/api-client';
-import { QrCode } from 'lucide-react';
+import { QrCode, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
 
-interface MealSession {
-  type: string;
-  name: string;
-  timeWindow: string;
-  menu: string;
+interface MealScheduleItem {
+  id: string;
+  mealType: string;
+  displayName: string;
+  startTime: string;
+  endTime: string;
+  lateComerGraceMinutes: number;
+  optOutDeadlineHours: number;
+  isActive: boolean;
   isOptedIn: boolean;
-  optOutDeadline: string;
+  attendanceState: string;
+  redeemedToday: boolean;
+}
+
+interface ReimbursementItem {
+  id: string;
+  mealDate?: string | null;
+  createdAt: string;
+  claimType: string;
+  mealType?: string | null;
+  amount: string | number;
+  status: string;
+  calculationProvenance?: { reviewRemarks?: string } | null;
+}
+
+interface EligibleLeaveItem {
+  id: string;
+  departureDatetime: string;
+  expectedArrivalDatetime: string;
+  destination: string;
+  status: string;
 }
 
 export default function StudentMessPage() {
-  const [sessions, setSessions] = useState<MealSession[]>([
-    {
-      type: 'BREAKFAST',
-      name: 'Breakfast',
-      timeWindow: '07:30 - 09:30',
-      menu: 'Idli, Sambar, Medu Vada, Filter Coffee',
-      isOptedIn: true,
-      optOutDeadline: 'Previous day 22:00',
-    },
-    {
-      type: 'LUNCH',
-      name: 'Lunch',
-      timeWindow: '12:30 - 14:30',
-      menu: 'Steamed Rice, Dal Tadka, Paneer Bhurji, Curd, Salad',
-      isOptedIn: true,
-      optOutDeadline: 'Today 09:00',
-    },
-    {
-      type: 'SNACKS',
-      name: 'Snacks',
-      timeWindow: '17:00 - 18:30',
-      menu: 'Veg Cutlet, Masala Chai, Biscuits',
-      isOptedIn: true,
-      optOutDeadline: 'Today 14:00',
-    },
-    {
-      type: 'DINNER',
-      name: 'Dinner',
-      timeWindow: '19:30 - 21:30',
-      menu: 'Chapati, Mix Veg Korma, Jeera Rice, Gulab Jamun',
-      isOptedIn: true,
-      optOutDeadline: 'Today 16:00',
-    },
-  ]);
-
+  const [facilityName, setFacilityName] = useState<string>('');
+  const [schedules, setSchedules] = useState<MealScheduleItem[]>([]);
+  const [reimbursements, setReimbursements] = useState<ReimbursementItem[]>([]);
+  const [eligibleLeaves, setEligibleLeaves] = useState<EligibleLeaveItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
-  const toggleOptIn = async (mealType: string, currentOptedIn: boolean) => {
-    setIsProcessing(mealType);
+  const [isClaimOpen, setIsClaimOpen] = useState(false);
+  const [leaveId, setLeaveId] = useState('');
+  const [claimType, setClaimType] = useState<'FULL_DAY' | 'MEAL_WISE'>(
+    'FULL_DAY'
+  );
+  const [mealType, setMealType] = useState<
+    'BREAKFAST' | 'LUNCH' | 'SNACKS' | 'DINNER'
+  >('LUNCH');
+  const [mealDate, setMealDate] = useState('');
+  const [isSubmittingClaim, setIsSubmittingClaim] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const [schedRes, reimbRes] = await Promise.all([
+        api.get<{
+          facility?: { name: string } | null;
+          schedules: MealScheduleItem[];
+        }>('/api/mess/schedules'),
+        fetch('/api/reimbursements?limit=20', { credentials: 'include' }).then(
+          (r) => r.json()
+        ),
+      ]);
+
+      setFacilityName(schedRes?.facility?.name || '');
+      setSchedules(
+        Array.isArray(schedRes?.schedules)
+          ? schedRes.schedules.filter((s) => s.isActive)
+          : []
+      );
+      if (reimbRes?.success) {
+        setReimbursements(Array.isArray(reimbRes.data) ? reimbRes.data : []);
+        const leaves = Array.isArray(reimbRes.eligibleLeaves)
+          ? reimbRes.eligibleLeaves
+          : [];
+        setEligibleLeaves(leaves);
+        if (leaves.length > 0 && !leaveId) {
+          setLeaveId(leaves[0].id);
+        }
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error ? err.message : 'Failed to load mess details',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [leaveId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const toggleOptIn = async (meal: string, currentOptedIn: boolean) => {
+    setIsProcessing(meal);
     setFeedback(null);
     try {
       await api.post('/api/mess/opt-in', {
-        mealType,
-        optIn: !currentOptedIn,
+        mealType: meal,
+        optedIn: !currentOptedIn,
         date: new Date().toISOString().split('T')[0],
       });
-
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.type === mealType ? { ...s, isOptedIn: !currentOptedIn } : s
-        )
-      );
-      setFeedback(`Preferences updated for ${mealType}`);
+      setFeedback({
+        type: 'success',
+        text: `Updated ${meal} preference to ${!currentOptedIn ? 'Opted In' : 'Opted Out'}.`,
+      });
+      await loadData();
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Failed to update opt-in state';
-      setFeedback(msg);
+      setFeedback({
+        type: 'error',
+        text:
+          err instanceof Error ? err.message : 'Failed to update opt-in state',
+      });
     } finally {
       setIsProcessing(null);
     }
   };
 
+  const handleClaimSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!leaveId) return;
+    setIsSubmittingClaim(true);
+    setFeedback(null);
+    try {
+      await api.post('/api/reimbursements/evaluate', {
+        leaveRequestId: leaveId,
+        claimType,
+        mealType: claimType === 'MEAL_WISE' ? mealType : undefined,
+        mealDate: mealDate || undefined,
+      });
+      setIsClaimOpen(false);
+      setFeedback({
+        type: 'success',
+        text: 'Mess reimbursement claim submitted and evaluated.',
+      });
+      await loadData();
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Reimbursement claim failed',
+      });
+    } finally {
+      setIsSubmittingClaim(false);
+    }
+  };
+
+  const reimbColumns: Column<ReimbursementItem>[] = [
+    {
+      header: 'Claim Date',
+      cell: (row) => (
+        <span className="text-xs font-medium text-slate-700">
+          {new Date(row.mealDate || row.createdAt).toLocaleDateString()}
+        </span>
+      ),
+    },
+    {
+      header: 'Type',
+      cell: (row) => (
+        <Badge variant="info" size="sm">
+          {row.claimType}
+          {row.mealType ? ` (${row.mealType})` : ''}
+        </Badge>
+      ),
+    },
+    {
+      header: 'Amount',
+      cell: (row) => (
+        <span className="text-xs font-bold tabular-nums text-emerald-700">
+          ₹{Number(row.amount || 0).toFixed(2)}
+        </span>
+      ),
+    },
+    {
+      header: 'Status',
+      cell: (row) => (
+        <Badge
+          variant={
+            row.status === 'APPROVED' || row.status === 'PROCESSED'
+              ? 'success'
+              : row.status === 'REJECTED'
+                ? 'danger'
+                : 'warning'
+          }
+          size="sm"
+        >
+          {row.status}
+        </Badge>
+      ),
+    },
+    {
+      header: 'Notes',
+      cell: (row) => (
+        <span className="text-xs text-slate-600">
+          {row.calculationProvenance?.reviewRemarks || '—'}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <ProtectedRoute allowedRoles={['STUDENT']}>
       <AppShell
         pageTitle="Mess & Dining Center"
-        pageDescription="Manage meal session opt-ins, view daily menus, and track reimbursement claims"
+        pageDescription={
+          facilityName
+            ? `${facilityName} — Meal schedules, opt-ins, and leave reimbursement claims`
+            : 'Manage meal session opt-ins, view daily menus, and track reimbursement claims'
+        }
         actions={
-          <a href="/student/mess-id">
-            <Button variant="outline" leftIcon={<QrCode className="h-4 w-4" />}>
-              View Mess ID Card
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => setIsClaimOpen(true)}
+            >
+              Claim Reimbursement
             </Button>
-          </a>
+            <a href="/student/mess-id">
+              <Button
+                variant="outline"
+                leftIcon={<QrCode className="h-4 w-4" />}
+              >
+                View Mess ID Card
+              </Button>
+            </a>
+          </div>
         }
       >
-        {feedback && (
-          <div className="mb-6 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-700">
-            <span>{feedback}</span>
-            <button onClick={() => setFeedback(null)} className="font-bold">
-              &times;
-            </button>
-          </div>
-        )}
+        <div className="space-y-6">
+          {feedback && (
+            <div
+              role="alert"
+              className={`flex items-center space-x-2 rounded-xl border p-3 text-xs font-medium ${
+                feedback.type === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-red-200 bg-red-50 text-red-700'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
 
-        {/* Today's Meal Sessions & Opt-In Controls */}
-        <h2 className="mb-3 text-base font-bold text-slate-900">
-          Today&apos;s Meal Sessions & Attendance Opt-Out
-        </h2>
-        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {sessions.map((session) => (
-            <Card key={session.type} className="border-slate-200">
-              <CardContent className="flex h-full flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-800">
-                      {session.name}
-                    </span>
-                    <Badge variant={session.isOptedIn ? 'success' : 'neutral'}>
-                      {session.isOptedIn ? 'OPTED IN' : 'OPTED OUT'}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-blue-600">
-                    {session.timeWindow}
-                  </p>
-                  <p className="mt-3 text-xs text-slate-600">
-                    <strong className="text-slate-700">Menu:</strong>{' '}
-                    {session.menu}
-                  </p>
-                  <p className="mt-2 text-[10px] text-slate-400">
-                    Deadline: {session.optOutDeadline}
-                  </p>
-                </div>
-
-                <div className="mt-4 border-t border-slate-100 pt-3">
-                  <Button
-                    size="sm"
-                    variant={session.isOptedIn ? 'outline' : 'primary'}
-                    className="w-full text-xs"
-                    isLoading={isProcessing === session.type}
-                    onClick={() => toggleOptIn(session.type, session.isOptedIn)}
-                  >
-                    {session.isOptedIn ? 'Opt Out of Meal' : 'Opt In for Meal'}
-                  </Button>
-                </div>
+          {isLoading ? (
+            <Card>
+              <CardContent className="p-8 text-center text-xs text-slate-500">
+                Loading meal schedules...
               </CardContent>
             </Card>
-          ))}
+          ) : (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {schedules.map((s) => (
+                <Card key={s.id}>
+                  <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <div>
+                      <CardTitle className="text-base font-bold text-slate-900">
+                        {s.displayName} ({s.mealType})
+                      </CardTitle>
+                      <p className="font-mono text-xs text-slate-500">
+                        {s.startTime} - {s.endTime} IST
+                      </p>
+                    </div>
+                    <Badge
+                      variant={
+                        s.redeemedToday
+                          ? 'success'
+                          : s.isOptedIn
+                            ? 'info'
+                            : 'warning'
+                      }
+                      size="sm"
+                    >
+                      {s.redeemedToday
+                        ? 'REDEEMED TODAY'
+                        : s.isOptedIn
+                          ? 'OPTED IN'
+                          : 'OPTED OUT'}
+                    </Badge>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <p className="text-xs text-slate-600">
+                      Grace +{s.lateComerGraceMinutes}m &bull; Opt-out{' '}
+                      {s.optOutDeadlineHours}h prior to start
+                    </p>
+                    <Button
+                      variant={s.isOptedIn ? 'outline' : 'primary'}
+                      size="sm"
+                      disabled={s.redeemedToday}
+                      isLoading={isProcessing === s.mealType}
+                      onClick={() => toggleOptIn(s.mealType, s.isOptedIn)}
+                    >
+                      {s.redeemedToday
+                        ? 'Already Redeemed'
+                        : s.isOptedIn
+                          ? 'Opt Out of Meal'
+                          : 'Opt Back In'}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base font-bold text-slate-900">
+                My Mess Reimbursement Claims
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Table
+                data={reimbursements}
+                columns={reimbColumns}
+                keyExtractor={(r) => r.id}
+                isLoading={isLoading}
+                emptyMessage="No mess reimbursement claims submitted."
+              />
+            </CardContent>
+          </Card>
         </div>
 
-        {/* Institutional Mess Reimbursement Guidelines Card */}
-        <Card className="border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-sm font-bold text-slate-900">
-              Reimbursement & Leave Absence Rules
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-xs text-slate-600">
-            <p>
-              &bull; <strong>Leave-Linked Eligibility:</strong> Meal rebates
-              require an approved home or medical leave application spanning the
-              dining session date.
+        <Modal
+          isOpen={isClaimOpen}
+          onClose={() => setIsClaimOpen(false)}
+          title="Request Mess Reimbursement"
+          description="Requires an approved or completed leave without meal redemption on the claimed date."
+        >
+          {eligibleLeaves.length === 0 ? (
+            <p className="text-xs text-slate-600">
+              You have no approved or completed leave requests eligible for
+              reimbursement.
             </p>
-            <p>
-              &bull; <strong>Hostel-Wide Redemption Integrity:</strong> Each
-              resident is entitled to redeem each meal session exactly once
-              across all mess halls in their assigned hostel.
-            </p>
-            <p>
-              &bull; <strong>Full-Day Dominance:</strong> When an entire
-              calendar day of absence is validated, all individual meal claims
-              for that date are automatically consolidated under{' '}
-              <code>SUPERSEDED_BY_FULL_DAY</code>.
-            </p>
-          </CardContent>
-        </Card>
+          ) : (
+            <form onSubmit={handleClaimSubmit} className="space-y-4">
+              <Select
+                label="Approved Leave Request"
+                value={leaveId}
+                onChange={(e) => setLeaveId(e.target.value)}
+                options={eligibleLeaves.map((l) => ({
+                  value: l.id,
+                  label: `${l.destination} (${new Date(l.departureDatetime).toLocaleDateString()} - ${l.status})`,
+                }))}
+              />
+              <Select
+                label="Claim Type"
+                value={claimType}
+                onChange={(e) =>
+                  setClaimType(e.target.value as 'FULL_DAY' | 'MEAL_WISE')
+                }
+                options={[
+                  { value: 'FULL_DAY', label: 'Full Day Rebate' },
+                  { value: 'MEAL_WISE', label: 'Single Meal Rebate' },
+                ]}
+              />
+              {claimType === 'MEAL_WISE' && (
+                <Select
+                  label="Meal Type"
+                  value={mealType}
+                  onChange={(e) =>
+                    setMealType(
+                      e.target.value as
+                        'BREAKFAST' | 'LUNCH' | 'SNACKS' | 'DINNER'
+                    )
+                  }
+                  options={[
+                    { value: 'BREAKFAST', label: 'Breakfast' },
+                    { value: 'LUNCH', label: 'Lunch' },
+                    { value: 'SNACKS', label: 'Snacks' },
+                    { value: 'DINNER', label: 'Dinner' },
+                  ]}
+                />
+              )}
+              <Input
+                label="Meal Date (Optional)"
+                type="date"
+                value={mealDate}
+                onChange={(e) => setMealDate(e.target.value)}
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsClaimOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  isLoading={isSubmittingClaim}
+                >
+                  Submit Claim
+                </Button>
+              </div>
+            </form>
+          )}
+        </Modal>
       </AppShell>
     </ProtectedRoute>
   );

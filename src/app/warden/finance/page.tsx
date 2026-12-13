@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -27,21 +27,37 @@ interface FineRecord {
 }
 
 export default function WardenFinancePage() {
-  const [fines, setFines] = useState<FineRecord[]>([
-    {
-      id: 'fine-001',
-      studentId: 'std-1',
-      amount: 250,
-      fineType: 'CURFEW_VIOLATION',
-      reason: 'Late return after 21:00 curfew cutoff',
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-      student: {
-        rollNumber: 'CS2026-042',
-        user: { fullName: 'Aarav Sharma' },
-      },
-    },
-  ]);
+  const [fines, setFines] = useState<FineRecord[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadFines = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await api.get<Array<any>>('/api/finance/fines?limit=50');
+      const list = Array.isArray(data)
+        ? data.map((f) => ({
+            id: f.id,
+            studentId: f.studentId,
+            amount: Number(f.amount || 0),
+            fineType: f.fineType,
+            reason: f.reason,
+            status: (f.paymentStatus || f.status || 'PENDING') as
+              'PENDING' | 'PAID' | 'WAIVED',
+            createdAt: f.createdAt,
+            student: f.student,
+          }))
+        : [];
+      setFines(list);
+    } catch (err) {
+      console.error('Failed to load fines:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFines();
+  }, [loadFines]);
 
   const [isFineModalOpen, setIsFineModalOpen] = useState(false);
   const [studentId, setStudentId] = useState('');
@@ -101,20 +117,17 @@ export default function WardenFinancePage() {
     e.preventDefault();
     if (!waiverTargetId || !waiverReason.trim()) return;
 
+    const targetFine = fines.find((f) => f.id === waiverTargetId);
     setIsWaiving(true);
     try {
       await api.post(`/api/finance/fines/${waiverTargetId}/waive`, {
+        amountToWaive: targetFine?.amount ?? 0,
         reason: waiverReason.trim(),
       });
 
-      setFines((prev) =>
-        prev.map((f) =>
-          f.id === waiverTargetId ? { ...f, status: 'WAIVED' } : f
-        )
-      );
-
       setWaiverTargetId(null);
       setWaiverReason('');
+      await loadFines();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Waiver failed';
       alert(msg);
@@ -219,6 +232,7 @@ export default function WardenFinancePage() {
               data={fines}
               columns={columns}
               keyExtractor={(row) => row.id}
+              isLoading={isLoading}
               emptyMessage="No disciplinary fines on record."
             />
           </CardContent>

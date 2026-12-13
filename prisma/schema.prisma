@@ -499,6 +499,8 @@ model User {
   notificationPreferences NotificationPreference[]
   performedAuditLogs      AuditLog[]                @relation("AuditLogActor")
   requestedReportJobs     ReportJob[]               @relation("ReportJobRequester")
+  assignedComplaints      Complaint[]               @relation("ComplaintAssignedTo")
+  resolvedComplaints      Complaint[]               @relation("ComplaintResolvedBy")
 
   @@index([email])
   @@index([accountStatus])
@@ -575,6 +577,7 @@ model Student {
   financialAccount StudentFinancialAccount?
   fines           Fine[]
   payments        Payment[]
+  complaints      Complaint[]
 
   @@index([rollNumber])
   @@index([userId])
@@ -627,6 +630,7 @@ model Hostel {
   notifications      Notification[]
   auditLogs          AuditLog[]
   reportJobs         ReportJob[]
+  complaints         Complaint[]
 
   @@index([code])
   @@map("hostels")
@@ -1917,4 +1921,65 @@ model ReportJob {
   @@index([expiresAt])
   @@index([correlationId])
   @@map("report_jobs")
+}
+
+// ------------------------------------------------------------------------------
+// DOMAIN 10: COMPLAINTS & MAINTENANCE MANAGEMENT
+// ------------------------------------------------------------------------------
+
+enum ComplaintCategory {
+  ELECTRICAL
+  PLUMBING
+  HOUSEKEEPING
+  FURNITURE
+  INTERNET
+  MESS
+  SECURITY
+  OTHER
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ComplaintStatus {
+  PENDING
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REOPENED
+  CLOSED
+}
+
+model Complaint {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentId        String            @map("student_id") @db.Uuid
+  hostelId         String            @map("hostel_id") @db.Uuid
+  roomNumber       String?           @map("room_number") @db.VarChar(32)
+  category         ComplaintCategory @default(OTHER)
+  priority         ComplaintPriority @default(MEDIUM)
+  status           ComplaintStatus   @default(PENDING)
+  title            String            @db.VarChar(160)
+  description      String            @db.Text
+  assignedToUserId String?           @map("assigned_to_user_id") @db.Uuid
+  resolvedByUserId String?           @map("resolved_by_user_id") @db.Uuid
+  resolutionNotes  String?           @map("resolution_notes") @db.Text
+  resolvedAt       DateTime?         @map("resolved_at") @db.Timestamptz
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relationships
+  student        Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  hostel         Hostel  @relation(fields: [hostelId], references: [id], onDelete: Restrict)
+  assignedToUser User?   @relation("ComplaintAssignedTo", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  resolvedByUser User?   @relation("ComplaintResolvedBy", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt(sort: Desc)])
+  @@index([hostelId, status, createdAt(sort: Desc)])
+  @@index([status])
+  @@index([category])
+  @@map("complaints")
 }

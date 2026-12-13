@@ -24,6 +24,7 @@ import {
   LogOut,
   ChevronRight,
   X,
+  Wrench,
 } from 'lucide-react';
 
 interface NavItem {
@@ -94,6 +95,11 @@ export function Sidebar({
                 label: 'Resident Profile',
                 href: '/student/profile',
                 icon: <UserCheck className="h-4 w-4" />,
+              },
+              {
+                label: 'Complaints',
+                href: '/student/complaints',
+                icon: <Wrench className="h-4 w-4" />,
               },
               {
                 label: 'Notifications',
@@ -201,6 +207,11 @@ export function Sidebar({
                 href: '/warden/finance',
                 icon: <CreditCard className="h-4 w-4" />,
               },
+              {
+                label: 'Complaints',
+                href: '/warden/complaints',
+                icon: <Wrench className="h-4 w-4" />,
+              },
             ],
           },
         ];
@@ -267,6 +278,11 @@ export function Sidebar({
                 label: 'Curfew & Rules Engine',
                 href: '/admin/rules',
                 icon: <ShieldAlert className="h-4 w-4" />,
+              },
+              {
+                label: 'Complaints',
+                href: '/admin/complaints',
+                icon: <Wrench className="h-4 w-4" />,
               },
             ],
           },

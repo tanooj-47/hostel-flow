@@ -40,7 +40,7 @@ export function AppShell({
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-x-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <Topbar onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Offline notification banner if network drops */}

@@ -14,12 +14,41 @@ import { Plus } from 'lucide-react';
 
 interface HostelRecord {
   id: string;
-  hostelName: string;
-  hostelCode: string;
-  genderPolicy: string;
-  totalCapacity: number;
+  name?: string;
+  hostelName?: string;
+  code?: string;
+  hostelCode?: string;
+  genderDesignation?: string;
+  genderPolicy?: string;
+  totalCapacity?: number;
   currentOccupancy?: number;
   blocksCount?: number;
+  blocks?: Array<{
+    id: string;
+    floors?: Array<{
+      id: string;
+      rooms?: Array<{
+        id: string;
+        capacity: number;
+      }>;
+    }>;
+  }>;
+}
+
+function getHostelCapacity(row: HostelRecord): number {
+  if (typeof row.totalCapacity === 'number') return row.totalCapacity;
+  if (!Array.isArray(row.blocks)) return 0;
+  return row.blocks.reduce(
+    (bSum, blk) =>
+      bSum +
+      (blk.floors || []).reduce(
+        (fSum, fl) =>
+          fSum +
+          (fl.rooms || []).reduce((rSum, rm) => rSum + (rm.capacity || 0), 0),
+        0
+      ),
+    0
+  );
 }
 
 export default function AdminHostelsPage() {
@@ -103,36 +132,40 @@ export default function AdminHostelsPage() {
       header: 'Hostel Name',
       cell: (row) => (
         <div>
-          <p className="text-xs font-bold text-slate-800">{row.hostelName}</p>
+          <p className="text-xs font-bold text-slate-800">
+            {row.name || row.hostelName || 'Unnamed Hostel'}
+          </p>
           <p className="font-mono text-[10px] text-slate-400">
-            {row.hostelCode}
+            {row.code || row.hostelCode || '—'}
           </p>
         </div>
       ),
     },
     {
       header: 'Gender Policy',
-      cell: (row) => (
-        <Badge
-          variant={row.genderPolicy === 'MALE' ? 'info' : 'purple'}
-          size="sm"
-        >
-          {row.genderPolicy}
-        </Badge>
-      ),
+      cell: (row) => {
+        const policy = row.genderDesignation || row.genderPolicy || 'COED';
+        return (
+          <Badge
+            variant={
+              policy === 'MALE'
+                ? 'info'
+                : policy === 'FEMALE'
+                  ? 'purple'
+                  : 'neutral'
+            }
+            size="sm"
+          >
+            {policy}
+          </Badge>
+        );
+      },
     },
     {
       header: 'Total Bed Capacity',
-      accessorKey: 'totalCapacity',
-      className: 'text-xs text-slate-700 font-semibold',
-    },
-    {
-      header: 'Current Occupancy',
       cell: (row) => (
-        <span className="text-xs font-bold text-emerald-600">
-          {row.currentOccupancy || 0} / {row.totalCapacity} (
-          {Math.round(((row.currentOccupancy || 0) / row.totalCapacity) * 100)}
-          %)
+        <span className="text-xs font-semibold tabular-nums text-slate-700">
+          {getHostelCapacity(row)}
         </span>
       ),
     },
@@ -140,7 +173,7 @@ export default function AdminHostelsPage() {
       header: 'Blocks',
       cell: (row) => (
         <span className="text-xs text-slate-500">
-          {row.blocksCount || 3} Blocks
+          {row.blocks ? row.blocks.length : row.blocksCount || 0} Block(s)
         </span>
       ),
     },

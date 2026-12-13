@@ -60,7 +60,26 @@ export class AuthService {
         roles: {
           include: { role: true },
         },
-        studentProfile: true,
+        studentProfile: {
+          include: {
+            allocations: {
+              where: { allocationStatus: 'ACTIVE' },
+              include: {
+                bed: {
+                  include: {
+                    room: {
+                      include: {
+                        floor: {
+                          include: { block: { include: { hostel: true } } },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
         staffProfile: true,
       },
     });
@@ -144,9 +163,41 @@ export class AuthService {
         roles: userRoles,
         studentId: user.studentProfile?.id ?? null,
         staffId: user.staffProfile?.id ?? null,
-        studentProfile: user.studentProfile ?? null,
+        studentProfile: AuthService.normalizeStudentProfile(
+          user.studentProfile
+        ),
         staffProfile: user.staffProfile ?? null,
       },
+    };
+  }
+
+  private static normalizeStudentProfile(studentProfile: any) {
+    if (!studentProfile) return null;
+    const firstAlloc = studentProfile.allocations?.[0] ?? null;
+    return {
+      ...studentProfile,
+      activeAllocation: firstAlloc
+        ? {
+            ...firstAlloc,
+            bed: {
+              ...firstAlloc.bed,
+              room: {
+                ...firstAlloc.bed.room,
+                floor: {
+                  ...firstAlloc.bed.room.floor,
+                  block: {
+                    ...firstAlloc.bed.room.floor.block,
+                    hostel: {
+                      ...firstAlloc.bed.room.floor.block.hostel,
+                      hostelName: firstAlloc.bed.room.floor.block.hostel.name,
+                      hostelCode: firstAlloc.bed.room.floor.block.hostel.code,
+                    },
+                  },
+                },
+              },
+            },
+          }
+        : null,
     };
   }
 
@@ -236,8 +287,14 @@ export class AuthService {
     const primaryScope = user.roles[0]?.scopeType ?? 'GLOBAL';
     const scopeId = user.roles[0]?.hostelId ?? user.roles[0]?.gateId ?? null;
 
+    const { passwordHash: _omitted, ...safeUser } = user;
+    void _omitted;
+
     return {
-      ...user,
+      ...safeUser,
+      studentProfile: AuthService.normalizeStudentProfile(
+        safeUser.studentProfile
+      ),
       role: primaryRole,
       scopeType: primaryScope,
       scopeId,

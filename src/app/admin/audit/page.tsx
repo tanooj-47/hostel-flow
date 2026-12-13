@@ -206,7 +206,7 @@ export default function AdminAuditPage() {
             description="Verified immutable metadata with sensitive credential redaction."
           >
             <div className="space-y-3">
-              <div className="overflow-x-auto rounded-lg bg-slate-900 p-4 font-mono text-xs text-emerald-400">
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-4 font-mono text-xs text-slate-800">
                 <pre>{JSON.stringify(selectedLog.metadata || {}, null, 2)}</pre>
               </div>
 
