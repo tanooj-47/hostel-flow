@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireRole } from '@/lib/authorization/guards';
-import {
-  hasRole,
-  isAuthorizedForGate,
-  isAuthorizedForHostel,
-} from '@/lib/authorization/rbac';
+import { hasRole } from '@/lib/authorization/rbac';
 import { GateMovementService } from '@/modules/gate-movement/gate-movement.service';
 import { prisma } from '@/lib/prisma';
 import { formatErrorResponse } from '@/lib/errors';
@@ -62,9 +58,15 @@ export async function POST(request: NextRequest) {
         include: { gate: true },
       });
       if (device) {
-        const gateOk = isAuthorizedForGate(user, device.gateId);
-        const hostelOk = isAuthorizedForHostel(user, device.gate.hostelId);
-        if (!gateOk || !hostelOk) {
+        const isAuthorized = user.roles.some((r) => {
+          if (r.scopeType === 'GLOBAL') return true;
+          if (r.scopeType === 'GATE') return r.gateId === device.gateId;
+          if (r.scopeType === 'HOSTEL') {
+            return r.hostelId === device.gate.hostelId;
+          }
+          return false;
+        });
+        if (!isAuthorized) {
           return NextResponse.json(
             {
               success: false,

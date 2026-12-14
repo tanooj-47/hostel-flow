@@ -313,6 +313,40 @@ describe('DEF-P5-01: Gate Movement State Validation & Concurrency', () => {
     expect(res.status).toBe(403);
   });
 
+  it('allows GATE-scoped SECURITY_GUARD to scan at their assigned gate via POST /api/movements/scan', async () => {
+    const token = await generateValidToken();
+    const { eventCreate } = mockScanEnvironment('INSIDE', HOSTEL_1, HOSTEL_1);
+
+    vi.spyOn(guards, 'requireRole').mockResolvedValue({
+      id: 'guard-1',
+      email: 'guard1@hostelflow.test',
+      roles: [
+        {
+          code: 'SECURITY_GUARD',
+          scopeType: 'GATE',
+          hostelId: null,
+          gateId: GATE_1,
+        },
+      ],
+    });
+    vi.spyOn(prisma.gateDevice, 'findFirst').mockResolvedValue({
+      id: DEVICE_1,
+      gateId: GATE_1,
+    } as never);
+
+    const req = new NextRequest('http://localhost:3005/api/movements/scan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        qrToken: token,
+        direction: 'EXIT',
+      }),
+    });
+    const res = await scanRoute(req);
+    expect(res.status).toBe(200);
+    expect(eventCreate).toHaveBeenCalledTimes(1);
+  });
+
   it('serializes concurrent duplicate-direction EXIT requests so only one succeeds', async () => {
     const t1 = await generateValidToken();
     const t2 = await generateValidToken();
