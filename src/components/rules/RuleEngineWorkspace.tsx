@@ -199,15 +199,28 @@ export function RuleEngineWorkspace({
       : '';
     try {
       const [rulesRes, effRes, violRes] = await Promise.allSettled([
-        api.get<HostelRuleItem[]>(`/api/rules${hostelQuery}`),
-        api.get<EffectivePolicyResponse>(`/api/rules/effective${hostelQuery}`),
+        api.get<HostelRuleItem[]>(`/api/rules${hostelQuery}`, {
+          cache: 'no-store',
+        }),
+        api.get<EffectivePolicyResponse>(`/api/rules/effective${hostelQuery}`, {
+          cache: 'no-store',
+        }),
         api.get<{ items?: ViolationItem[] } | ViolationItem[]>(
-          `/api/rules/violations${hostelQuery}`
+          `/api/rules/violations${hostelQuery}`,
+          { cache: 'no-store' }
         ),
       ]);
 
       if (rulesRes.status === 'fulfilled' && Array.isArray(rulesRes.value)) {
         setRules(rulesRes.value);
+      } else if (rulesRes.status === 'rejected') {
+        setBanner({
+          type: 'error',
+          text:
+            rulesRes.reason instanceof Error
+              ? rulesRes.reason.message
+              : 'Failed to refresh hostel rules',
+        });
       }
       if (effRes.status === 'fulfilled' && effRes.value) {
         setEffectivePolicy(effRes.value);
@@ -275,7 +288,7 @@ export function RuleEngineWorkspace({
     setIsSavingRule(true);
     setBanner(null);
     try {
-      await api.post('/api/rules', {
+      const createdRule = await api.post<HostelRuleItem>('/api/rules', {
         hostelId:
           isSuperAdmin && selectedHostelId ? selectedHostelId : undefined,
         code: newRuleCode.trim(),
@@ -283,6 +296,12 @@ export function RuleEngineWorkspace({
         category: newRuleCategory,
         description: newRuleDesc.trim() || undefined,
       });
+      if (createdRule?.id) {
+        setRules((prev) => [
+          { ...createdRule, ruleVersions: createdRule.ruleVersions ?? [] },
+          ...prev.filter((r) => r.id !== createdRule.id),
+        ]);
+      }
       setIsCreateRuleOpen(false);
       setNewRuleCode('');
       setNewRuleName('');

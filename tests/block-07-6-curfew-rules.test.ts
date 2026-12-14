@@ -327,6 +327,7 @@ describe('Block 07.6 — Dynamic Curfew, Rule Engine & Gate Integration', () => 
 
     vi.spyOn(prisma, '$transaction').mockImplementationOnce(async (cb: any) => {
       const tx = {
+        $queryRaw: vi.fn().mockResolvedValue([]),
         gateMovementEvent: {
           findFirst: vi.fn().mockResolvedValue(null),
           create: vi.fn().mockResolvedValue({
@@ -336,7 +337,24 @@ describe('Block 07.6 — Dynamic Curfew, Rule Engine & Gate Integration', () => 
           }),
         },
         movementVerification: { create: vi.fn().mockResolvedValue({}) },
-        student: { update: vi.fn().mockResolvedValue({}) },
+        student: {
+          findUnique: vi.fn().mockResolvedValue({
+            id: 'std-1',
+            currentLocationState: 'OUTSIDE',
+            allocations: [
+              {
+                bed: {
+                  room: {
+                    floor: {
+                      block: { hostelId: 'h-1' },
+                    },
+                  },
+                },
+              },
+            ],
+          }),
+          update: vi.fn().mockResolvedValue({}),
+        },
       };
       return cb(tx);
     });

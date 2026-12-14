@@ -74,6 +74,7 @@ interface AuthContextType {
   role: UserRole | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isLoggingOut: boolean;
   login: (email: string, password: string) => Promise<UserProfile>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -102,12 +103,14 @@ export function getRoleDashboardPath(role: UserRole): string {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
 
   const refreshProfile = useCallback(async () => {
     try {
       const data = await api.get<UserProfile>('/api/auth/me');
       setUser(data);
+      setIsLoggingOut(false);
     } catch {
       setUser(null);
     } finally {
@@ -123,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string
   ): Promise<UserProfile> => {
+    setIsLoggingOut(false);
     setIsLoading(true);
     try {
       const result = await api.post<{ token: string; user: UserProfile }>(
@@ -139,6 +143,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    setIsLoggingOut(true);
     setIsLoading(true);
     try {
       await api.post('/api/auth/logout');
@@ -158,6 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: user?.role ?? null,
         isAuthenticated: !isLoading && !!user,
         isLoading,
+        isLoggingOut,
         login,
         logout,
         refreshProfile,

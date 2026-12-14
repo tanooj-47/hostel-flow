@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireRole } from '@/lib/authorization/guards';
+import {
+  hasRole,
+  isAuthorizedForGate,
+  isAuthorizedForHostel,
+} from '@/lib/authorization/rbac';
 import { GateMovementService } from '@/modules/gate-movement/gate-movement.service';
 import { prisma } from '@/lib/prisma';
 import { formatErrorResponse } from '@/lib/errors';
@@ -13,10 +18,27 @@ export async function POST(request: NextRequest) {
     ]);
     const body = await request.json();
 
-    let gateDeviceId = body.gateDeviceId;
+    let gateDeviceId = body.gateDeviceId as string | undefined;
     if (!gateDeviceId) {
+      const assignedGateIds = user.roles
+        .filter((r) => r.gateId)
+        .map((r) => r.gateId as string);
+      const assignedHostelIds = user.roles
+        .filter((r) => r.hostelId)
+        .map((r) => r.hostelId as string);
+
       const dev = await prisma.gateDevice.findFirst({
-        where: { status: 'ACTIVE', gate: { isActive: true } },
+        where: {
+          status: 'ACTIVE',
+          gate: {
+            isActive: true,
+            ...(!hasRole(user, ['SUPER_ADMIN']) && assignedGateIds.length > 0
+              ? { id: { in: assignedGateIds } }
+              : !hasRole(user, ['SUPER_ADMIN']) && assignedHostelIds.length > 0
+                ? { hostelId: { in: assignedHostelIds } }
+                : {}),
+          },
+        },
       });
       gateDeviceId = dev?.id;
     }
@@ -34,6 +56,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!hasRole(user, ['SUPER_ADMIN'])) {
+      const device = await prisma.gateDevice.findUnique({
+        where: { id: gateDeviceId },
+        include: { gate: true },
+      });
+      if (device) {
+        const gateOk = isAuthorizedForGate(user, device.gateId);
+        const hostelOk = isAuthorizedForHostel(user, device.gate.hostelId);
+        if (!gateOk || !hostelOk) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: {
+                code: 'FORBIDDEN',
+                message: 'You are not authorized to operate this gate device',
+              },
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     const qrToken = body.qrToken;
     if (!qrToken) {
       return NextResponse.json(
@@ -45,8 +90,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const direction = (body.direction || body.movementType || 'ENTRY') as
-      'ENTRY' | 'EXIT';
+    const rawDirection = body.direction || body.movementType || 'ENTRY';
+    if (rawDirection !== 'ENTRY' && rawDirection !== 'EXIT') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: 'BAD_REQUEST',
+            message: 'direction must be ENTRY or EXIT',
+          },
+        },
+        { status: 400 }
+      );
+    }
+    const direction = rawDirection as 'ENTRY' | 'EXIT';
     const deviceReportedAt = body.deviceReportedAt || body.deviceTimestamp;
 
     const result = await GateMovementService.processScan({

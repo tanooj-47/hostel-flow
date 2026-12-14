@@ -7,6 +7,8 @@ import { RuleEngineService } from '@/modules/rules/rule-engine.service';
 import { prisma } from '@/lib/prisma';
 import { formatErrorResponse } from '@/lib/errors';
 
+export const dynamic = 'force-dynamic';
+
 const createRuleSchema = z.object({
   hostelId: z.string().uuid().nullable().optional(),
   code: z.string().min(2).max(50),
@@ -103,7 +105,10 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json({ success: true, data: rules });
+    return NextResponse.json(
+      { success: true, data: rules },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    );
   } catch (error) {
     const { statusCode, body } = formatErrorResponse(error);
     return NextResponse.json(body, { status: statusCode });

@@ -14,19 +14,31 @@ export function ProtectedRoute({
   children,
   allowedRoles,
 }: ProtectedRouteProps) {
-  const { role, isAuthenticated, isLoading } = useAuth();
+  const { role, isAuthenticated, isLoading, isLoggingOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (!isLoading) {
       if (!isAuthenticated) {
-        router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+        router.replace(
+          isLoggingOut
+            ? '/login'
+            : `/login?redirect=${encodeURIComponent(pathname)}`
+        );
       } else if (allowedRoles && role && !allowedRoles.includes(role)) {
         router.replace('/unauthorized');
       }
     }
-  }, [isLoading, isAuthenticated, role, allowedRoles, router, pathname]);
+  }, [
+    isLoading,
+    isAuthenticated,
+    isLoggingOut,
+    role,
+    allowedRoles,
+    router,
+    pathname,
+  ]);
 
   if (isLoading) {
     return (

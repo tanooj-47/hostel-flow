@@ -7,6 +7,7 @@ import {
 } from '@/lib/crypto/qr-crypto';
 import { EventBus } from '@/lib/events/event-bus';
 import { RuleEngineService } from '@/modules/rules/rule-engine.service';
+import { StudentLockManager } from '@/lib/locking';
 
 // Server-level master Ed25519 signing keypair for dynamic student QR codes
 // Stored on globalThis so separate Next.js route bundles in dev/HMR share the same keypair.
@@ -169,6 +170,30 @@ export class GateMovementService {
     }
 
     const txResult = await prisma.$transaction(async (tx) => {
+      // Acquire per-student transaction-scoped advisory lock so concurrent scans serialize
+      await StudentLockManager.acquireStudentLock(tx, student.id);
+
+      const lockedStudent = await tx.student.findUnique({
+        where: { id: student.id },
+        include: {
+          allocations: {
+            where: { allocationStatus: 'ACTIVE' },
+            include: {
+              bed: {
+                include: {
+                  room: { include: { floor: { include: { block: true } } } },
+                },
+              },
+            },
+            take: 1,
+          },
+        },
+      });
+
+      if (!lockedStudent) {
+        throw AppError.forbidden('Student profile is inactive');
+      }
+
       // 3. Replay Protection: check if qr_token_jti has already been used
       const existingScan = await tx.gateMovementEvent.findFirst({
         where: { qrTokenJti: payload.jti },
@@ -180,7 +205,39 @@ export class GateMovementService {
         );
       }
 
-      // 4. Target Location State
+      // 4. Hostel Scope Validation
+      const studentHostelId =
+        lockedStudent.allocations[0]?.bed?.room?.floor?.block?.hostelId ?? null;
+      if (!studentHostelId) {
+        throw AppError.badRequest(
+          'Student does not have an active hostel allocation'
+        );
+      }
+      if (device.gate.hostelId && studentHostelId !== device.gate.hostelId) {
+        throw AppError.forbidden(
+          'Cross-hostel gate scan is not permitted for this student'
+        );
+      }
+
+      // 5. Enforce valid INSIDE <-> OUTSIDE state transitions
+      const currentState = lockedStudent.currentLocationState;
+      if (currentState !== 'INSIDE' && currentState !== 'OUTSIDE') {
+        throw AppError.badRequest(
+          `Invalid current student gate state: ${currentState}`
+        );
+      }
+      if (input.direction === 'EXIT' && currentState !== 'INSIDE') {
+        throw AppError.conflict(
+          'Duplicate EXIT rejected: student is currently OUTSIDE'
+        );
+      }
+      if (input.direction === 'ENTRY' && currentState !== 'OUTSIDE') {
+        throw AppError.conflict(
+          'Duplicate ENTRY rejected: student is currently INSIDE'
+        );
+      }
+
+      // 6. Target Location State
       const targetState = input.direction === 'ENTRY' ? 'INSIDE' : 'OUTSIDE';
 
       // 5. Create GateMovementEvent (SERVER_CONFIRMED)
